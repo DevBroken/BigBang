@@ -68,7 +68,8 @@ RewriteRule ^system/(.*)$ resources/system/dashboard/assets/$1 [L]
 # No se incluyen extends/ ni storage/ aquí: son destinos de las rewrites de
 # assets/uploads y bloquearlos en la segunda pasada rompía el CSS/JS del sitio.
 # extends/ está protegido por extends/.htaccess (deniega .php/.tpl/.json/.md)
-# y storage/ ya es bloqueado por la configuración del hosting.
+# y storage/ se protege con un .htaccess en cada subcarpeta sensible
+# (logs, backups, sessions, cache y downloads). uploads/ queda público.
 RewriteRule ^(vendor|app|config|bootstrap|database|routes|bin|scripts|tools|tests|\.git|\.old)(/|$) - [F,L]
 
 # Bloquear acceso a archivos sensibles (antes de la regla de archivos existentes)
