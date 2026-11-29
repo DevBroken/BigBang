@@ -56,7 +56,7 @@ final class ExtensionDownMigrationTest extends TestCase
 
     public function testRechazaTipoInvalido(): void
     {
-        $result = (new ExtensionDownMigration())->run('invalid', 'comunidades');
+        $result = (new ExtensionDownMigration())->run('invalid', 'mi-pagina');
 
         $this->assertFalse($result['ok']);
         $this->assertFalse($result['executed']);
@@ -80,16 +80,26 @@ final class ExtensionDownMigrationTest extends TestCase
         $this->assertNull($result['error']);
     }
 
-    public function testEjecutaDownDelPaqueteInstalado(): void
+    public function testEjecutaDownDePaqueteTemporal(): void
     {
-        // El efecto se observa en la BD real: comprobamos que el archivo existe
-        // y que el runner lo ubica sin escaparse del directorio base.
-        $path = BASE_PATH . '/extends/pages/comunidades/migration/down.php';
-        $this->assertFileExists($path);
+        // El runner se prueba con un paquete creado por el propio test: el core
+        // no debe depender de qué páginas instalables tenga el usuario.
+        $slug = 'down_fixture';
+        $dir = BASE_PATH . '/extends/pages/' . $slug . '/migration';
+        @mkdir($dir, 0777, true);
+        $down = $dir . '/down.php';
+        file_put_contents($down, "<?php\nfile_put_contents(__DIR__ . '/executed.marker', '1');\n");
 
-        $content = file_get_contents($path);
-        $this->assertStringContainsString('DROP TABLE IF EXISTS @community_replies', $content);
-        $this->assertStringContainsString('DROP TABLE IF EXISTS @communities', $content);
+        try {
+            $result = (new ExtensionDownMigration())->run('page', $slug);
+
+            $this->assertTrue($result['ok']);
+            $this->assertTrue($result['executed']);
+            $this->assertNull($result['error']);
+            $this->assertFileExists($dir . '/executed.marker');
+        } finally {
+            $this->remove(BASE_PATH . '/extends/pages/' . $slug);
+        }
     }
 
     public function testExcepcionEnDownSeReportaComoError(): void

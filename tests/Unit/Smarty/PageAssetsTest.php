@@ -30,7 +30,7 @@ final class PageAssetsTest extends TestCase
     {
         require_once BASE_PATH . '/tests/bootstrap.php';
 
-        $this->cssFile = BASE_PATH . '/extends/pages/comunidades/assets/css/comunidades.css';
+        $this->cssFile = BASE_PATH . '/extends/pages/page-fixture/assets/css/page-fixture.css';
         if (!is_dir(dirname($this->cssFile))) {
             mkdir(dirname($this->cssFile), 0775, true);
         }
@@ -44,6 +44,9 @@ final class PageAssetsTest extends TestCase
     {
         if ($this->previous === null) {
             @unlink($this->cssFile);
+            @rmdir(dirname($this->cssFile));
+            @rmdir(dirname(dirname($this->cssFile)));
+            @rmdir(dirname(dirname(dirname($this->cssFile))));
         } else {
             file_put_contents($this->cssFile, $this->previous);
         }
@@ -58,23 +61,23 @@ final class PageAssetsTest extends TestCase
     {
         $container = require BASE_PATH . '/bootstrap/app.php';
         $html = $container->get(\App\Http\View::class)->render('layout/base-head.tpl', [
-            'currentPage' => 'comunidades',
+            'currentPage' => 'page-fixture',
             'active_theme' => 'default',
             'csrf_token' => '',
         ]);
 
-        self::assertStringContainsString('/pages/comunidades/css/comunidades.css', $html);
+        self::assertStringContainsString('/pages/page-fixture/css/page-fixture.css', $html);
     }
 
     public function testInvalidPageSlugDoesNotUsePageAssets(): void
     {
         $container = require BASE_PATH . '/bootstrap/app.php';
         $html = $container->get(\App\Http\View::class)->render('layout/base-head.tpl', [
-            'currentPage' => '../comunidades',
+            'currentPage' => '../page-fixture',
             'active_theme' => 'default',
             'csrf_token' => '',
         ]);
 
-        self::assertStringNotContainsString('/pages/../comunidades/css', $html);
+        self::assertStringNotContainsString('/pages/../page-fixture/css', $html);
     }
 }

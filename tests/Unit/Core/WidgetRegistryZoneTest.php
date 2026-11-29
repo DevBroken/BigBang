@@ -38,7 +38,7 @@ final class WidgetRegistryZoneTest extends TestCase
         $this->db = new FakeWidgetDb();
         $this->db->extensions = [
             $this->extensionRow(1, 'demo-widget', 'mod', 'Demo'),
-            $this->extensionRow(2, 'comunidades', 'page', 'Comunidades'),
+            $this->extensionRow(2, 'page-demo', 'page', 'Página demo'),
         ];
         $this->db->hooks = [
             $this->hookRow(1, 'home.sidebar', 10),
@@ -52,8 +52,8 @@ final class WidgetRegistryZoneTest extends TestCase
                 ['key' => 'top_posts', 'label' => 'Top Posts', 'template' => 'home/widget_top_posts.tpl', 'priority' => 10],
             ],
             'widget_zones' => [
-                'page.comunidades.sidebar' => [
-                    ['key' => 'comunidades_info', 'label' => 'Info', 'template' => 'home/widget_comments.tpl'],
+                'page.page-demo.sidebar' => [
+                    ['key' => 'page-demo_info', 'label' => 'Info', 'template' => 'home/widget_comments.tpl'],
                 ],
             ],
         ], JSON_THROW_ON_ERROR));
@@ -87,7 +87,7 @@ final class WidgetRegistryZoneTest extends TestCase
         self::assertArrayHasKey('home.sidebar', $zones);
         self::assertArrayHasKey('posts.sidebar', $zones);
         self::assertArrayHasKey('perfil.sidebar', $zones);
-        self::assertArrayHasKey('page.comunidades.sidebar', $zones);
+        self::assertArrayHasKey('page.page-demo.sidebar', $zones);
     }
 
     public function testGlobalWidgetsAreAvailableInEveryZoneButOnlyEnabledByDefaultOnHome(): void
@@ -107,12 +107,12 @@ final class WidgetRegistryZoneTest extends TestCase
 
     public function testZoneSpecificThemeWidgetIsEnabledByDefault(): void
     {
-        $widgets = $this->registry->getWidgets('page.comunidades.sidebar');
+        $widgets = $this->registry->getWidgets('page.page-demo.sidebar');
 
-        self::assertArrayHasKey('comunidades_info', $widgets);
-        self::assertSame('zone', $widgets['comunidades_info']['scope']);
-        self::assertContains('comunidades_info', $this->registry->getOrder('page.comunidades.sidebar'));
-        self::assertArrayNotHasKey('comunidades_info', $this->registry->getWidgets('posts.sidebar'));
+        self::assertArrayHasKey('page-demo_info', $widgets);
+        self::assertSame('zone', $widgets['page-demo_info']['scope']);
+        self::assertContains('page-demo_info', $this->registry->getOrder('page.page-demo.sidebar'));
+        self::assertArrayNotHasKey('page-demo_info', $this->registry->getWidgets('posts.sidebar'));
     }
 
     public function testToggleAndMovePersistPerZone(): void

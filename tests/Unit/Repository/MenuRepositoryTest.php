@@ -35,8 +35,8 @@ final class MenuRepositoryTest extends TestCase
 
         $repo = new MenuRepository($db);
         $repo->create([
-            'label' => 'Comunidades',
-            'url' => '/comunidades',
+            'label' => 'Página demo',
+            'url' => '/pagina-demo',
             'parent_id' => '',
             'position' => 3,
             'visibility' => 'public',
