@@ -1,8 +1,8 @@
 # BigBang - Plataforma Social y Compartidor de Enlaces
 
-[![Packagist](https://img.shields.io/packagist/v/devbroken/bigbang.svg?style=flat-square)](https://packagist.org/packages/devbroken/bigbang)
-[![PHP Version](https://img.shields.io/packagist/php-v/devbroken/bigbang?style=flat-square)](https://php.net)
-[![License](https://img.shields.io/packagist/l/devbroken/bigbang?style=flat-square)](LICENSE)
+[![Estado](https://img.shields.io/badge/status-in%20development-orange?style=flat-square)](https://github.com/DevBroken/BigBang/tree/dev)
+[![PHP](https://img.shields.io/badge/php-%3E%3D8.3-777BB4?style=flat-square&logo=php&logoColor=white)](https://php.net)
+[![Licencia](https://img.shields.io/badge/license-Custom%20MIT-blue?style=flat-square)](LICENSE)
 
 BigBang es una plataforma social moderna y un sistema de compartición de enlaces con arquitectura modular y segura, construida con PHP y las mejores prácticas de desarrollo.
 
