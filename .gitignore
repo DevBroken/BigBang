@@ -14,7 +14,9 @@
 # Permitir estos archivos *.md
 !README.md
 !technical.md
-!/.wiki/*.md
+
+# La documentacion tecnica vive en el wiki de GitHub (repositorio aparte).
+/.wiki/
 
 # IDE
 .idea/
@@ -55,4 +57,3 @@ Thumbs.db
 # Old code (reference only)
 .agents/
 .well-known/
-.wiki/index.html
