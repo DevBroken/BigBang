@@ -23,8 +23,16 @@ use PHPUnit\Framework\TestCase;
  */
 final class NavbarAvatarTest extends TestCase
 {
+    private function requireConfiguredDatabase(): void
+    {
+        if (\App\Support\InstallState::hasPlaceholders()) {
+            self::markTestSkipped('Base de datos no configurada (.env con placeholders).');
+        }
+    }
+
     public function testGuestUserIsRefreshedAtRenderTime(): void
     {
+        $this->requireConfiguredDatabase();
         $container = require BASE_PATH . '/bootstrap/app.php';
 
         $db = $container->get(\App\Database\DatabaseInterface::class);
@@ -48,6 +56,7 @@ final class NavbarAvatarTest extends TestCase
 
     public function testHomeRouteSuppliesCompleteUserToNavbar(): void
     {
+        $this->requireConfiguredDatabase();
         $container = require BASE_PATH . '/bootstrap/app.php';
         \App\Database\DB::setContainer($container);
 

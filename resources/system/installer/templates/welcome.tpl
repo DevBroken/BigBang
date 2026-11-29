@@ -34,4 +34,11 @@
 
 {block name=form_fields}
     <input type="hidden" name="agree_license" value="1">
+    {if $install_token_required|default:false}
+        <div class="form-group" style="text-align: left; margin-top: 1rem;">
+            <label for="install_token" style="display: block; margin-bottom: .35rem; font-weight: 600;">Token de instalación</label>
+            <input type="password" name="install_token" id="install_token" class="form-control" autocomplete="off" required style="width: 100%; padding: .6rem; box-sizing: border-box;">
+            <small style="display: block; margin-top: .35rem; color: #666;">Generado por <code>bin/setup</code>. Lo pedimos una sola vez para evitar que otra persona ocupe la instalación.</small>
+        </div>
+    {/if}
 {/block}

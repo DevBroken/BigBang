@@ -126,15 +126,20 @@ if (empty($appKey) || strlen($appKey) < 32) {
 
 // Paso 7: Verificar conexión a base de datos
 paso('Verificando conexión a base de datos');
-$container = require BASE_PATH . '/bootstrap/app.php';
+if (App\Support\InstallState::hasPlaceholders()) {
+    aviso('.env todavía tiene placeholders (@DRIVER, @HOST, ...): se omite la conexión.');
+    aviso('Completá la instalación desde /install o editá .env antes de usar bin/console.');
+} else {
+    $container = require BASE_PATH . '/bootstrap/app.php';
 
-try {
-    $db = $container->get(App\Database\DatabaseInterface::class);
-    $db->connect();
-    ok('Base de datos conectada (' . ($_ENV['DB_DRIVER'] ?? 'mysql') . ')');
-} catch (\Exception $e) {
-    error('Error de conexión: ' . $e->getMessage());
-    aviso('Verifica las credenciales de tu base de datos en .env');
+    try {
+        $db = $container->get(App\Database\DatabaseInterface::class);
+        $db->connect();
+        ok('Base de datos conectada (' . ($_ENV['DB_DRIVER'] ?? 'mysql') . ')');
+    } catch (\Throwable $e) {
+        error('Error de conexión: ' . $e->getMessage());
+        aviso('Verifica las credenciales de tu base de datos en .env');
+    }
 }
 
 // Paso 8: Verificar permisos de storage
@@ -150,6 +155,21 @@ foreach ($storageDirs as $dir) {
     }
 }
 ok('Directorios de almacenamiento listos');
+
+// Paso 9: Token de un solo uso para el asistente web
+paso('Preparando token de instalación');
+$installToken = new App\Support\InstallToken(BASE_PATH . '/storage/backups/install.token');
+if (file_exists(BASE_PATH . '/storage/.installed')) {
+    $installToken->consume();
+    ok('Instalación ya completada: no se requiere token');
+} elseif (!$installToken->required()) {
+    $token = $installToken->create();
+    ok('Token de instalación generado');
+    echo '  ' . c('Token:', 'bold') . ' ' . c($token, 'yellow') . PHP_EOL;
+    aviso('El asistente /install lo pedirá. Copialo antes de continuar.');
+} else {
+    ok('Token de instalación existente');
+}
 
 // Final
 echo PHP_EOL;

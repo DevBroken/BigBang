@@ -22,8 +22,6 @@ define('BASE_PATH', dirname(__DIR__));
 
 require BASE_PATH . '/vendor/autoload.php';
 
-$dotenv = Dotenv\Dotenv::createImmutable(BASE_PATH);
-$dotenv->load();
 $envPath = BASE_PATH . '/.env';
 $envExample = BASE_PATH . '/.env.example';
 if (!file_exists($envPath) && file_exists($envExample)) {
@@ -32,6 +30,14 @@ if (!file_exists($envPath) && file_exists($envExample)) {
 
 $dotenv = Dotenv\Dotenv::createImmutable(BASE_PATH);
 $dotenv->load();
+
+if (App\Support\InstallState::hasPlaceholders() && !App\Support\InstallState::isInstalled()) {
+    fwrite(STDERR, PHP_EOL
+        . '  BigBang no está configurado: el .env todavía tiene placeholders.' . PHP_EOL
+        . '  Completá la instalación desde /install o editá .env antes de usar bin/console.' . PHP_EOL
+        . PHP_EOL);
+    exit(1);
+}
 
 $container = require BASE_PATH . '/bootstrap/app.php';
 App\Database\DB::setContainer($container);

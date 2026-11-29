@@ -25,6 +25,10 @@ final class PostSlugRedirectTest extends TestCase
 {
     public function testNumericIdResolvesToSlug(): void
     {
+        if (\App\Support\InstallState::hasPlaceholders()) {
+            self::markTestSkipped('Base de datos no configurada (.env con placeholders).');
+        }
+
         $container = require BASE_PATH . '/bootstrap/app.php';
         \App\Database\DB::setContainer($container);
 

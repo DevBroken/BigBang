@@ -25,6 +25,7 @@ use App\Repository\MemberRepository;
 use App\Domain\Services\MediaService;
 use App\Support\IP;
 use App\Support\Csrf;
+use App\Support\InstallToken;
 
 final class InstallerController
 {
@@ -40,12 +41,14 @@ final class InstallerController
     private Csrf $csrf;
     private Session $session;
     private Response $response;
+    private InstallToken $installToken;
 
     public function __construct(Csrf $csrf, Session $session)
     {
         $this->csrf = $csrf;
         $this->session = $session;
         $this->session->start();
+        $this->installToken = InstallToken::default();
     }
 
     public function index(Request $request, Response $response): void
@@ -58,6 +61,9 @@ final class InstallerController
         }
 
         $step = $request->input('step', 'welcome');
+        if ($this->installToken->required() && !$this->isAuthorized()) {
+            $step = 'welcome';
+        }
         $this->renderStep($step);
     }
 
@@ -78,7 +84,14 @@ final class InstallerController
         }
 
         $step = $request->input('step', 'welcome');
-        
+
+        if ($this->installToken->required() && $step !== 'welcome' && !$this->isAuthorized()) {
+            $this->renderStep('welcome', [
+                'errors' => ['Ingresá el token de instalación para continuar.'],
+            ]);
+            return;
+        }
+
         switch ($step) {
             case 'welcome':
                 $this->processWelcome($request);
@@ -118,6 +131,7 @@ final class InstallerController
             'prevStep' => $prevStep,
             'totalSteps' => count(self::STEPS) - 1,
             'csrf' => $this->csrf->generate(),
+            'install_token_required' => $this->installToken->required(),
         ];
         
         // Add step-specific data
@@ -233,8 +247,21 @@ final class InstallerController
                file_exists(BASE_PATH . '/storage/.installed');
     }
 
+    private function isAuthorized(): bool
+    {
+        return $this->session->get('install_authorized', false) === true;
+    }
+
     private function processWelcome(Request $request): void
     {
+        if ($this->installToken->required()) {
+            if (!$this->installToken->isValid((string) $request->input('install_token', ''))) {
+                $this->renderStep('welcome', ['errors' => ['Token de instalación no válido.']]);
+                return;
+            }
+            $this->session->set('install_authorized', true);
+        }
+
         if ($request->input('agree_license') !== '1') {
             $this->renderStep('welcome', ['errors' => ['Debes aceptar la licencia para continuar']]);
             return;
@@ -402,6 +429,7 @@ final class InstallerController
 
             // Mark as installed
             file_put_contents(BASE_PATH . '/storage/.installed', date('Y-m-d H:i:s'));
+            $this->installToken->consume();
 
             // Clear install session
             unset($_SESSION['install_db'], $_SESSION['install_site'], $_SESSION['install_admin']);

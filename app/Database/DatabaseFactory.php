@@ -25,6 +25,13 @@ final class DatabaseFactory
     {
         $driver = $config['driver'] ?? 'mysql';
 
+        // Durante la instalación el .env todavía tiene placeholders (@DRIVER).
+        // No tiramos el error acá: el contenedor debe poder construirse para
+        // renderizar /install. La conexión fallará después con un mensaje claro.
+        if (!is_string($driver) || $driver === '' || str_starts_with($driver, '@')) {
+            $driver = 'mysql';
+        }
+
         return match ($driver) {
             'mysql' => new Drivers\MySQLDriver($config),
             'pgsql' => new Drivers\PostgreSQLDriver($config),
