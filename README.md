@@ -94,7 +94,7 @@ bin/console serve
 - `bin/key-generate` - Generar clave de aplicación (con `--install` actualiza `.env`)
 
 ### Instalación (Composer)
-- `composer install:dev` - Instalación sin dependencias de desarrollo (`--no-dev`)
+- `composer install:dev` - Instalación con dependencias de desarrollo (PHPUnit y PHPStan)
 - `composer install:prod` - Instalación optimizada para producción (`--optimize-autoloader --no-dev`)
 
 ### Actualización
@@ -159,7 +159,7 @@ BigBang/
 
 ## Licencia
 
-Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para detalles.
+Este proyecto usa una MIT modificada: incluye atribución obligatoria y prohibición de uso comercial sin autorización. Ver [LICENSE](LICENSE).
 
 ## Soporte
 
