@@ -1,0 +1,52 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * BigBang Key Generate - Generar clave de aplicación
+ *
+ * Uso:
+ *   bin/key-generate [--install]
+ *
+ * Opciones:
+ *   --install  Actualizar automáticamente el archivo .env
+ */
+
+if (php_sapi_name() !== 'cli') {
+    die('Este script solo se ejecuta desde la línea de comandos.' . PHP_EOL);
+}
+
+$install = in_array('--install', $argv);
+
+define('BASE_PATH', dirname(__DIR__));
+require BASE_PATH . '/vendor/autoload.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(BASE_PATH);
+$dotenv->load();
+
+$key = bin2hex(random_bytes(32));
+
+echo PHP_EOL;
+echo "  \033[1mClave de Aplicación\033[0m" . PHP_EOL;
+echo "  \033[32m{$key}\033[0m" . PHP_EOL;
+
+if ($install) {
+    $envPath = BASE_PATH . '/.env';
+    if (file_exists($envPath)) {
+        $content = file_get_contents($envPath);
+        if (preg_match('/^APP_KEY=/m', $content)) {
+            $content = preg_replace('/^APP_KEY=.*/m', 'APP_KEY=' . $key, $content);
+        } else {
+            $content .= PHP_EOL . 'APP_KEY=' . $key . PHP_EOL;
+        }
+        file_put_contents($envPath, $content);
+        echo PHP_EOL . "  \033[32m✓\033[0m .env actualizado" . PHP_EOL;
+    } else {
+        echo PHP_EOL . "  \033[31m✗\033[0m .env no encontrado" . PHP_EOL;
+    }
+} else {
+    echo PHP_EOL . "  Agregar a .env: APP_KEY={$key}" . PHP_EOL;
+}
+
+echo PHP_EOL;

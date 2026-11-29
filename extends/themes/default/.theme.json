@@ -1,0 +1,59 @@
+{
+    "author": "DevBroken",
+    "description": "Theme por defecto de BigBang con modo oscuro",
+    "name": "BigBang Default",
+    "path": "default",
+    "screenshot": "screenshot.png",
+    "version": "1.0.0",
+    "colors": {
+        "primary": "#0A84FF",
+        "primary_light": "#6EA8FF",
+        "background": "#0D1117",
+        "surface": "#2B2F36",
+        "text": "#E7E7E7",
+        "text_secondary": "#8B949E",
+        "border": "#30363D",
+        "error": "#F85149",
+        "success": "#3FB950",
+        "warning": "#D29922"
+    },
+    "css_variables": {
+        "--color-primary": "#0A84FF",
+        "--color-primary-light": "#6EA8FF",
+        "--color-bg": "#0D1117",
+        "--color-surface": "#2B2F36",
+        "--color-text": "#E7E7E7",
+        "--color-text-secondary": "#8B949E",
+        "--color-border": "#30363D",
+        "--color-error": "#F85149",
+        "--color-success": "#3FB950",
+        "--color-warning": "#D29922",
+        "--font-family": "'Poppins', sans-serif",
+        "--border-radius": "8px",
+        "--border-radius-lg": "12px"
+    },
+    "fonts": {
+        "primary": "Poppins",
+        "weights": [300, 400, 500, 600, 700]
+    },
+    "sidebar_widgets": [
+        {
+            "key": "top_posts",
+            "label": "Top Posts",
+            "template": "home/widget_top_posts.tpl",
+            "priority": 10
+        },
+        {
+            "key": "top_users",
+            "label": "Top Usuarios",
+            "template": "home/widget_top_users.tpl",
+            "priority": 20
+        },
+        {
+            "key": "comments",
+            "label": "Últimos Comentarios",
+            "template": "home/widget_comments.tpl",
+            "priority": 30
+        }
+    ]
+}

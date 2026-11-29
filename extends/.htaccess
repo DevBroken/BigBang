@@ -1,0 +1,19 @@
+# Defensa en profundidad: el código de las extensiones (páginas, mods, plugins)
+# nunca debe servirse directamente por HTTP.
+#
+# El directorio .htaccess raíz ya bloquea /extends/, pero si el servidor web
+# no procesa el .htaccess raíz (o si se despliega el directorio `extends/`
+# por separado), este archivo sigue protegiendo el código fuente.
+
+# Denegar todo acceso directo a archivos de código
+<FilesMatch "\.(php|phtml|php\d|inc|tpl|twig|blade\.php)$">
+    Require all denied
+</FilesMatch>
+
+# Denegar acceso a archivos ocultos y a los metadatos de las extensiones
+<FilesMatch "^\.|\.(json|md|yaml|yml|lock|log)$">
+    Require all denied
+</FilesMatch>
+
+# No listar el contenido de los directorios
+Options -Indexes

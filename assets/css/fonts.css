@@ -1,0 +1,18 @@
+/* BigBang - Font Declarations */
+
+/* Inter */
+@font-face {
+    font-family: 'Inter';
+    src: url('../fonts/Inter.woff2') format('woff2'),
+        url('../fonts/Inter.woff') format('woff'),
+        url('../fonts/Inter.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "lucide";
+    src: url('../fonts/lucide.woff2') format('woff2'),
+        url('../fonts/lucide.woff') format('woff'),
+        url('../fonts/lucide.ttf') format('truetype');
+}

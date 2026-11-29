@@ -1,0 +1,82 @@
+/* BigBang Dashboard - Extensiones admin-specific
+ * La mayoría de los componentes (.btn, .card, .form-control, .alert, .badge)
+ * ya están definidos en system.css + components/*.css que el Admin ahora carga.
+ * Este archivo sólo extiende con detalles admin que no tienen cabida en el DS base.
+ */
+
+/* ============================================================
+   Estado vacío unificado para tablas
+   ============================================================ */
+.admin-table-empty {
+    text-align: center;
+    color: var(--color-text-muted);
+    padding: var(--spacing-2xl) var(--spacing-md);
+    font-size: var(--font-size-sm);
+}
+
+/* ============================================================
+   Toolbar admin - acciones secundarias alineadas a la derecha
+   ============================================================ */
+.admin-toolbar--split {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+.admin-toolbar__secondary {
+    display: flex;
+    gap: var(--spacing-sm);
+    align-items: center;
+}
+
+/* ============================================================
+   Role select inline (tabla de usuarios)
+   ============================================================ */
+.role-select {
+    padding: 6px 10px;
+    font-size: var(--font-size-xs);
+    min-width: 100px;
+}
+
+/* ============================================================
+   Tabla - fila resaltada (para feedback de acción futura)
+   ============================================================ */
+.admin-table tr.is-highlighted td {
+    background: var(--color-primary-soft);
+}
+
+/* ============================================================
+   Auxiliares de layout
+   ============================================================ */
+.admin-section {
+    margin-bottom: var(--spacing-2xl);
+}
+.admin-section:last-child {
+    margin-bottom: 0;
+}
+
+.admin-section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    padding-bottom: var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.admin-section-title {
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.admin-section-desc {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+    line-height: var(--leading-normal);
+}

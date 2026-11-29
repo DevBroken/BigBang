@@ -1,0 +1,45 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * BigBang Serve - Iniciar servidor de desarrollo
+ *
+ * Uso:
+ *   bin/serve [host] [puerto]
+ *
+ * Valores por defecto:
+ *   host: 127.0.0.1
+ *   puerto: 8080
+ */
+
+if (php_sapi_name() !== 'cli') {
+    die('Este script solo se ejecuta desde la línea de comandos.' . PHP_EOL);
+}
+
+$host = $argv[1] ?? '127.0.0.1';
+$port = $argv[2] ?? '8080';
+
+if (!filter_var($host, FILTER_VALIDATE_IP) && !in_array($host, ['localhost', '0.0.0.0', '::1'])) {
+    echo PHP_EOL . "  \033[31m✗\033[0m Host inválido: {$host}" . PHP_EOL . PHP_EOL;
+    exit(1);
+}
+
+if (!is_numeric($port) || (int)$port < 1 || (int)$port > 65535) {
+    echo PHP_EOL . "  \033[31m✗\033[0m Puerto inválido: {$port}" . PHP_EOL . PHP_EOL;
+    exit(1);
+}
+
+$port = (int)$port;
+
+$consolePath = dirname(__DIR__) . '/bin/console';
+$command = sprintf(
+    'php %s serve %s %d 2>&1',
+    escapeshellarg($consolePath),
+    escapeshellarg($host),
+    $port
+);
+
+passthru($command, $exitCode);
+exit($exitCode);

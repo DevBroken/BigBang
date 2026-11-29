@@ -1,0 +1,730 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * BigBang Console - Punto de entrada principal
+ *
+ * Uso:
+ *   bin/console <comando>
+ *   bin/console migrate
+ *   bin/console migrate:rollback
+ *   bin/console migrate:status
+ *   bin/console key:generate
+ */
+
+if (php_sapi_name() !== 'cli') {
+    die('Este script solo se ejecuta desde la línea de comandos.' . PHP_EOL);
+}
+
+define('BASE_PATH', dirname(__DIR__));
+
+require BASE_PATH . '/vendor/autoload.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(BASE_PATH);
+$dotenv->load();
+$envPath = BASE_PATH . '/.env';
+$envExample = BASE_PATH . '/.env.example';
+if (!file_exists($envPath) && file_exists($envExample)) {
+    copy($envExample, $envPath);
+}
+
+$dotenv = Dotenv\Dotenv::createImmutable(BASE_PATH);
+$dotenv->load();
+
+$container = require BASE_PATH . '/bootstrap/app.php';
+App\Database\DB::setContainer($container);
+
+$command = $argv[1] ?? null;
+
+$commands = [
+    'migrate' => 'runMigrations',
+    'migrate:rollback' => 'rollbackMigration',
+    'migrate:status' => 'showMigrationStatus',
+    'key:generate' => 'generateAppKey',
+    'cache:clean' => 'cleanCache',
+    'db:reset' => 'resetDatabase',
+    'serve' => 'serve',
+    'extension:scan' => 'scanExtension',
+    'extension:check' => 'extensionCheck',
+    'widget:order' => 'widgetOrder',
+];
+
+if ($command === null || !isset($commands[$command])) {
+    showHelp($commands);
+    exit(0);
+
+}
+
+$function = $commands[$command];
+$function($container);
+
+function showHelp(array $commands): void
+{
+    echo PHP_EOL;
+    echo clstr(' BigBang Consola', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 50), 'dim') . PHP_EOL . PHP_EOL;
+    echo '  ' . clstr('Uso:', 'bold') . PHP_EOL;
+    echo '  bin/console <comando>' . PHP_EOL . PHP_EOL;
+    echo '  ' . clstr('Comandos:', 'bold') . PHP_EOL;
+
+    foreach ($commands as $cmd => $func) {
+        $desc = match ($cmd) {
+            'migrate' => 'Ejecutar migraciones pendientes',
+            'migrate:rollback' => 'Revertir última migración',
+            'migrate:status' => 'Ver estado de migraciones',
+            'key:generate' => 'Generar clave de aplicación',
+            'cache:clean' => 'Limpiar cache y plantillas compiladas',
+            'db:reset' => 'Reiniciar base de datos (drop + migrate + seed)',
+            'serve' => 'Iniciar servidor de desarrollo',
+            'extension:scan' => 'Analizar un paquete de extensión (ZIP o carpeta)',
+            'extension:check' => 'Revisar si el servidor permite instalar extensiones',
+            'widget:order' => 'Ver / cambiar los widgets de una zona (home por defecto)',
+            default => '',
+        };
+        echo '  ' . clstr(str_pad($cmd, 20), 'green') . clstr($desc, 'dim') . PHP_EOL;
+    }
+
+    echo PHP_EOL;
+    echo clstr('  Ejemplos:', 'dim') . PHP_EOL;
+    echo '    ' . clstr('bin/console extension:scan paquete.zip', 'dim') . PHP_EOL;
+    echo '    ' . clstr('bin/console extension:scan extends/pages/comunidades', 'dim') . PHP_EOL;
+    echo '    ' . clstr('bin/console extension:check', 'dim') . PHP_EOL;
+    echo '    ' . clstr('bin/console widget:order', 'dim') . PHP_EOL;
+    echo '    ' . clstr('bin/console widget:order --zone=posts.sidebar', 'dim') . PHP_EOL;
+    echo '    ' . clstr('bin/console widget:order move mod_weather-widget up --zone=posts.sidebar', 'dim') . PHP_EOL;
+    echo PHP_EOL;
+}
+
+function clstr(string $text, string $color): string
+{
+    $colors = [
+        'red' => "\033[31m", 'green' => "\033[32m", 'yellow' => "\033[33m",
+        'blue' => "\033[34m", 'magenta' => "\033[35m", 'cyan' => "\033[36m",
+        'white' => "\033[37m", 'bold' => "\033[1m", 'dim' => "\033[2m",
+        'reset' => "\033[0m",
+    ];
+    return ($colors[$color] ?? '') . $text . ($colors['reset'] ?? '');
+}
+
+function success(string $text): void
+{
+    echo clstr('  ✓ ', 'green') . $text . PHP_EOL;
+}
+
+function error(string $text): void
+{
+    echo clstr('  ✗ ', 'red') . $text . PHP_EOL;
+}
+
+function warning(string $text): void
+{
+    echo clstr('  ⚠ ', 'yellow') . $text . PHP_EOL;
+}
+
+function info(string $text): void
+{
+    echo clstr('  ℹ ', 'cyan') . $text . PHP_EOL;
+}
+
+function ensureMigrationsTable($db): void
+{
+    $db->query("CREATE TABLE IF NOT EXISTS @migrations (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        migration VARCHAR(255) NOT NULL UNIQUE,
+        executed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+
+function runMigrations($container): void
+{
+    $db = $container->get(App\Database\DatabaseInterface::class);
+    $migrationsPath = BASE_PATH . '/database/migrations';
+
+    echo PHP_EOL;
+    echo clstr(' Ejecutando Migraciones', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 50), 'dim') . PHP_EOL . PHP_EOL;
+
+    try {
+        $db->connect();
+        success('Base de datos conectada');
+        echo PHP_EOL;
+    } catch (\Exception $e) {
+        error('Error de conexión con la base de datos');
+        echo '  ' . clstr($e->getMessage(), 'red') . PHP_EOL . PHP_EOL;
+        exit(1);
+    }
+
+    ensureMigrationsTable($db);
+
+    $files = glob($migrationsPath . '/*.php');
+    sort($files);
+
+    $executed = array_column(
+        $db->fetchAll("SELECT migration FROM @migrations"),
+        'migration'
+    );
+
+    $runCount = 0;
+    $skipCount = 0;
+
+    foreach ($files as $file) {
+        $name = basename($file, '.php');
+
+        if (in_array($name, $executed)) {
+            echo clstr('  [SALTAR] ', 'yellow') . $name . PHP_EOL;
+            $skipCount++;
+            continue;
+        }
+
+        echo clstr('  [EJECUTAR]  ', 'cyan') . $name . clstr(' ...', 'dim');
+
+        try {
+            $migration = require $file;
+
+            if ($migration instanceof \App\Database\Migration) {
+                $migration->setDatabase($db);
+
+                try {
+                    $db->begin();
+                    $migration->up();
+                    $db->commit();
+                    echo clstr(' HECHO', 'green') . PHP_EOL;
+                    $runCount++;
+                } catch (\Exception $e) {
+                    if ($db->inTransaction()) {
+                        $db->rollback();
+                    }
+                    echo clstr(' ERROR', 'red') . PHP_EOL;
+                    echo '  ' . clstr($e->getMessage(), 'red') . PHP_EOL;
+                    exit(1);
+                }
+
+                try {
+                    $db->insert('migrations', ['migration' => $name]);
+                } catch (\Exception $e) {
+                    warning("No se pudo registrar: " . $e->getMessage());
+                }
+            }
+        } catch (\Exception $e) {
+            echo clstr(' ERROR', 'red') . PHP_EOL;
+            echo '  ' . clstr($e->getMessage(), 'red') . PHP_EOL;
+            exit(1);
+        }
+    }
+
+    echo PHP_EOL;
+    if ($runCount > 0) {
+        success("{$runCount} migración(es) ejecutada(s)");
+    }
+    if ($skipCount > 0) {
+        echo '  ' . clstr("{$skipCount} saltada(s)", 'dim') . PHP_EOL;
+    }
+    if ($runCount === 0 && $skipCount === 0) {
+        info('No se encontraron migraciones');
+    }
+    echo PHP_EOL;
+}
+
+function rollbackMigration($container): void
+{
+    $db = $container->get(App\Database\DatabaseInterface::class);
+    $migrationsPath = BASE_PATH . '/database/migrations';
+
+    echo PHP_EOL;
+    echo clstr(' Revertir Migración', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 50), 'dim') . PHP_EOL . PHP_EOL;
+
+    ensureMigrationsTable($db);
+
+    $last = $db->fetch(
+        "SELECT migration FROM @migrations ORDER BY id DESC LIMIT 1"
+    );
+
+    if (!$last) {
+        info('No hay migraciones para revertir');
+        echo PHP_EOL;
+        return;
+    }
+
+    $name = $last['migration'];
+    $file = $migrationsPath . "/{$name}.php";
+
+    if (!file_exists($file)) {
+        error("Archivo de migración no encontrado: {$name}");
+        echo PHP_EOL;
+        exit(1);
+    }
+
+    echo clstr('  [REVERTIR] ', 'magenta') . $name . clstr(' ...', 'dim');
+
+    try {
+        $migration = require $file;
+
+        if ($migration instanceof \App\Database\Migration) {
+            $migration->setDatabase($db);
+            $db->begin();
+
+            try {
+                $migration->down();
+                $db->commit();
+
+                $db->delete('migrations', 'migration = :migration', ['migration' => $name]);
+
+                echo clstr(' HECHO', 'green') . PHP_EOL;
+            } catch (\Exception $e) {
+                if ($db->inTransaction()) {
+                    $db->rollback();
+                }
+                echo clstr(' ERROR', 'red') . PHP_EOL;
+                echo '  ' . clstr($e->getMessage(), 'red') . PHP_EOL;
+                exit(1);
+            }
+        }
+    } catch (\Exception $e) {
+        echo clstr(' ERROR', 'red') . PHP_EOL;
+        echo '  ' . clstr($e->getMessage(), 'red') . PHP_EOL;
+        exit(1);
+    }
+
+    echo PHP_EOL;
+}
+
+function showMigrationStatus($container): void
+{
+    $db = $container->get(App\Database\DatabaseInterface::class);
+    $migrationsPath = BASE_PATH . '/database/migrations';
+
+    echo PHP_EOL;
+    echo clstr(' Estado de Migraciones', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 50), 'dim') . PHP_EOL . PHP_EOL;
+
+    ensureMigrationsTable($db);
+
+    $files = glob($migrationsPath . '/*.php');
+    sort($files);
+
+    $rows = $db->fetchAll("SELECT migration, executed_at FROM @migrations");
+    $executed = [];
+    foreach ($rows as $row) {
+        $executed[$row['migration']] = $row['executed_at'];
+    }
+
+    $pending = 0;
+    $completed = 0;
+
+    foreach ($files as $file) {
+        $name = basename($file, '.php');
+
+        if (isset($executed[$name])) {
+            echo clstr('  ✓ ', 'green') . $name . clstr(' (ejecutada: ' . $executed[$name] . ')', 'dim') . PHP_EOL;
+            $completed++;
+        } else {
+            echo clstr('  ○ ', 'yellow') . $name . clstr(' (pendiente)', 'dim') . PHP_EOL;
+            $pending++;
+        }
+    }
+
+    echo PHP_EOL;
+    echo clstr('  Resumen: ', 'bold');
+    echo clstr("{$completed} completada(s)", 'green') . clstr(' | ', 'dim') . clstr("{$pending} pendiente(s)", 'yellow') . PHP_EOL;
+    echo PHP_EOL;
+}
+
+function generateAppKey(): void
+{
+    $key = bin2hex(random_bytes(32));
+
+    echo PHP_EOL;
+    echo clstr(' Generar Clave de Aplicación', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 40), 'dim') . PHP_EOL . PHP_EOL;
+    echo '  ' . clstr($key, 'green') . PHP_EOL . PHP_EOL;
+    echo '  ' . clstr('Agregar al archivo .env:', 'dim') . PHP_EOL;
+    echo "  APP_KEY={$key}" . PHP_EOL . PHP_EOL;
+}
+
+function cleanCache(): void
+{
+    echo PHP_EOL;
+    echo clstr(' Limpiar Cache', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 40), 'dim') . PHP_EOL . PHP_EOL;
+
+    $paths = [
+        BASE_PATH . '/storage/cache/compiler',
+        BASE_PATH . '/storage/cache/templates',
+    ];
+
+    foreach ($paths as $path) {
+        if (!is_dir($path)) {
+            info("Omitir: " . basename($path) . " (no encontrado)");
+            continue;
+        }
+
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($path, RecursiveDirectoryIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+
+        $count = 0;
+        foreach ($files as $file) {
+            if ($file->isDir()) {
+                @rmdir($file->getRealPath());
+            } else {
+                @unlink($file->getRealPath());
+                $count++;
+            }
+        }
+
+        @rmdir($path);
+        success("Limpiado: " . basename($path) . " ({$count} archivo(s))");
+    }
+
+    echo PHP_EOL;
+}
+
+function resetDatabase($container): void
+{
+    echo PHP_EOL;
+    echo clstr(' Reiniciar Base de Datos', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 50), 'dim') . PHP_EOL . PHP_EOL;
+
+    warning('¡Esto ELIMINARÁ todos los datos!');
+    echo '  Escribe "si" para continuar: ';
+
+    $handle = fopen('php://stdin', 'r');
+    $line = trim(fgets($handle));
+
+    if ($line !== 'si') {
+        info('Operación cancelada');
+        echo PHP_EOL;
+        return;
+    }
+
+    echo PHP_EOL;
+
+    $db = $container->get(App\Database\DatabaseInterface::class);
+
+    try {
+        $db->connect();
+
+        $tables = $db->fetchAll("
+            SELECT TABLE_NAME as table_name FROM information_schema.tables
+            WHERE table_schema = :db
+        ", ['db' => $_ENV['DB_DATABASE'] ?? 'bigbang']);
+
+        $db->query('SET FOREIGN_KEY_CHECKS = 0');
+        foreach ($tables as $table) {
+            $tableName = $table['table_name'];
+            $db->query("DROP TABLE IF EXISTS `{$tableName}`");
+            echo '  ' . clstr('Eliminada: ', 'red') . $tableName . PHP_EOL;
+        }
+        $db->query('SET FOREIGN_KEY_CHECKS = 1');
+
+        echo PHP_EOL;
+        success('Todas las tablas eliminadas');
+        echo PHP_EOL;
+
+        runMigrations($container);
+
+    } catch (\Exception $e) {
+        error($e->getMessage());
+        echo PHP_EOL;
+        exit(1);
+    }
+}
+
+function serve(): void
+{
+    global $argv;
+
+    $host = $argv[2] ?? '127.0.0.1';
+    $port = $argv[3] ?? '8080';
+
+    echo PHP_EOL;
+    echo clstr(' Servidor de Desarrollo', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('─', 40), 'dim') . PHP_EOL . PHP_EOL;
+    echo '  ' . clstr("Iniciando servidor en http://{$host}:{$port}", 'cyan') . PHP_EOL;
+    echo '  ' . clstr('Presiona Ctrl+C para detener', 'dim') . PHP_EOL . PHP_EOL;
+
+    // The router script (bin/router.php) resolves the clean asset routes and
+    // forwards everything else to index.php.
+    $command = sprintf(
+        'php -S %s:%s -t %s %s',
+        escapeshellarg($host),
+        escapeshellarg($port),
+        escapeshellarg(BASE_PATH),
+        escapeshellarg(BASE_PATH . '/bin/router.php')
+    );
+
+    passthru($command);
+}
+
+/**
+ * Analiza un paquete de extensión (ZIP o carpeta) en busca de patrones
+ * sospechosos antes de instalarlo.
+ *
+ * Uso: bin/console extension:scan <ruta.zip|ruta/carpeta>
+ */
+function scanExtension($container): void
+{
+    global $argv;
+
+    $target = $argv[2] ?? null;
+
+    if ($target === null) {
+        error('Debes indicar la ruta del paquete (ZIP o carpeta)');
+        echo PHP_EOL;
+        return;
+    }
+
+    $scanner = $container->get(App\Support\ExtensionScanner::class);
+
+    $path = str_starts_with($target, '/') || preg_match('/^[A-Za-z]:/', $target)
+        ? $target
+        : BASE_PATH . '/' . $target;
+
+    if (is_dir($path)) {
+        $result = $scanner->scanDirectory($path);
+        $kind = 'carpeta';
+    } elseif (is_file($path) && strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'zip') {
+        $result = $scanner->scanZip($path);
+        $kind = 'archivo ZIP';
+    } else {
+        error('La ruta no existe o no es un ZIP: ' . $target);
+        echo PHP_EOL;
+        return;
+    }
+
+    $summary = $result['summary'];
+
+    echo PHP_EOL;
+    echo clstr(' Analisis de extension', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('-', 50), 'dim') . PHP_EOL . PHP_EOL;
+    echo '  Tipo:        ' . clstr($kind, 'cyan') . PHP_EOL;
+    echo '  Ruta:        ' . $target . PHP_EOL;
+    echo '  Archivos:    ' . $summary['total_files'] . PHP_EOL;
+    echo '  Ejecutables: ' . clstr((string) $summary['executable_files'], 'yellow') . PHP_EOL;
+
+    if (!empty($summary['errors'])) {
+        foreach ($summary['errors'] as $err) {
+            warning($err);
+        }
+        echo PHP_EOL;
+        return;
+    }
+
+    echo PHP_EOL;
+    echo clstr(' Archivos que se ejecutaran:', 'bold') . PHP_EOL;
+
+    if (empty($summary['executable_list'])) {
+        echo '  ' . clstr('(ninguno)', 'dim') . PHP_EOL;
+    } else {
+        foreach ($summary['executable_list'] as $file) {
+            echo '  ' . clstr('*', 'yellow') . ' ' . $file . PHP_EOL;
+        }
+    }
+
+    echo PHP_EOL;
+
+    if (empty($result['findings'])) {
+        success('No se detectaron patrones sospechosos');
+        echo PHP_EOL;
+        return;
+    }
+
+    $colors = [
+        'critical' => 'red',
+        'high' => 'red',
+        'medium' => 'yellow',
+        'low' => 'cyan',
+        'info' => 'dim',
+    ];
+
+    foreach ($result['findings'] as $finding) {
+        $color = $colors[$finding['severity']] ?? 'dim';
+        echo clstr('  [' . strtoupper($finding['severity']) . '] ', $color)
+            . clstr($finding['title'], 'bold') . PHP_EOL;
+        echo '    ' . clstr($finding['file'], 'cyan') . PHP_EOL;
+        echo '    ' . clstr($finding['detail'], 'dim') . PHP_EOL;
+
+        if (!empty($finding['lines'])) {
+            echo '    ' . clstr('Lineas: ' . $finding['lines_list'], 'dim') . PHP_EOL;
+        }
+
+        echo PHP_EOL;
+    }
+
+    $verdict = $scanner->evaluate($result);
+
+    if ($verdict['allowed']) {
+        warning('El analisis estatico NO encontro patrones bloqueantes, pero esto NO garantiza que el codigo sea seguro.');
+        info('Revisa manualmente el codigo antes de instalar.');
+    } else {
+        error('Instalacion BLOQUEADA por hallazgos criticos:');
+        foreach ($verdict['reasons'] as $reason) {
+            echo '  - ' . clstr($reason, 'red') . PHP_EOL;
+        }
+    }
+
+    echo PHP_EOL;
+    echo clstr(' Recuerda: una extension es codigo PHP con los permisos del servidor.', 'dim') . PHP_EOL;
+    echo clstr(' La revision manual del codigo sigue siendo el filtro mas importante.', 'dim') . PHP_EOL;
+    echo PHP_EOL;
+}
+
+/**
+ * Revisa si el servidor permite instalar extensiones desde ZIP.
+ *
+ * Útil en hostings con restricciones (InfinityFree, cPanel...) donde la
+ * instalación automática puede fallar por permisos.
+ */
+function extensionCheck($container): void
+{
+    echo PHP_EOL;
+    echo clstr(' Diagnostico de instalacion de extensiones', 'bold') . PHP_EOL;
+    echo clstr(str_repeat('-', 50), 'dim') . PHP_EOL . PHP_EOL;
+
+    $checks = [];
+
+    $checks[] = [
+        'Extension zip de PHP',
+        class_exists('ZipArchive') ? 'Disponible' : 'NO DISPONIBLE (no se pueden instalar ZIP)',
+        class_exists('ZipArchive'),
+    ];
+
+    $checks[] = [
+        'upload_max_filesize',
+        (string) ini_get('upload_max_filesize'),
+        true,
+    ];
+
+    $checks[] = [
+        'post_max_size',
+        (string) ini_get('post_max_size'),
+        true,
+    ];
+
+    $openBasedir = (string) ini_get('open_basedir');
+    $checks[] = [
+        'open_basedir',
+        $openBasedir === '' ? '(sin restricción)' : $openBasedir,
+        true,
+    ];
+
+    foreach (['mods' => 'Mods', 'pages' => 'Paginas', 'plugins' => 'Plugins'] as $dir => $label) {
+        $path = BASE_PATH . '/extends/' . $dir;
+        $exists = is_dir($path);
+        $writable = $exists && is_writable($path);
+
+        $checks[] = [
+            'extends/' . $dir,
+            $exists ? ($writable ? 'Existe y es escribible' : 'Existe pero NO es escribible') : 'No existe',
+            $writable,
+        ];
+    }
+
+    $storage = BASE_PATH . '/storage/logs';
+    $checks[] = [
+        'storage/logs',
+        is_dir($storage) ? (is_writable($storage) ? 'Existe y es escribible' : 'Existe pero NO es escribible') : 'No existe',
+        is_dir($storage) && is_writable($storage),
+    ];
+
+    foreach ($checks as [$name, $value, $ok]) {
+        echo '  ' . clstr(str_pad($name, 24), 'bold') . clstr($value, $ok ? 'green' : 'red') . PHP_EOL;
+    }
+
+    echo PHP_EOL;
+
+    $failed = array_filter($checks, fn($c) => !$c[2]);
+
+    if ($failed === []) {
+        success('Todo listo para instalar extensions desde el panel.');
+    } else {
+        warning('Hay problemas que pueden impedir la instalacion automatica:');
+        foreach ($failed as [$name, $value]) {
+            echo '  - ' . clstr($name, 'red') . ': ' . clstr($value, 'yellow') . PHP_EOL;
+        }
+        echo PHP_EOL;
+        echo clstr('  Solución: marcar las carpetas como escribibles en el panel del hosting', 'dim') . PHP_EOL;
+        echo clstr('  (InfinityFree: seccion "Directorios" → permisos 777 en htdocs/extends)', 'dim') . PHP_EOL;
+        echo clstr('  o bien subir la carpeta del mod por FTP a extends/mods/.', 'dim') . PHP_EOL;
+    }
+
+    echo PHP_EOL;
+}
+
+/**
+ * Muestra (o cambia) el orden de los widgets de la barra lateral del home.
+ *
+ *   bin/console widget:order
+ *   bin/console widget:order move <clave> up|down
+ */
+function widgetOrder($container): void
+{
+    global $argv;
+
+    $registry = $container->get(App\Core\WidgetRegistry::class);
+
+    // Opciones: --zone=posts.sidebar (por defecto, el home).
+    $zone = App\Core\WidgetRegistry::HOME_ZONE;
+    $args = [];
+
+    foreach (array_slice($argv, 2) as $arg) {
+        if (str_starts_with($arg, '--zone=')) {
+            $zone = substr($arg, 7);
+            continue;
+        }
+        $args[] = $arg;
+    }
+
+    $action = $args[0] ?? null;
+
+    if ($action === 'move') {
+        $key = $args[1] ?? '';
+        $direction = $args[2] ?? 'up';
+
+        if (!in_array($direction, ['up', 'down'], true)) {
+            error('La dirección debe ser "up" o "down"');
+            echo PHP_EOL;
+            return;
+        }
+
+        if ($registry->move($key, $direction, $zone)) {
+            success('Widget movido en ' . $zone . ': ' . $key);
+        } else {
+            error('No se pudo mover el widget: ' . $key);
+        }
+
+        echo PHP_EOL;
+        return;
+    }
+
+    $widgets = $registry->getWidgets($zone);
+    $order = $registry->getOrder($zone);
+
+    echo PHP_EOL;
+    echo clstr(' Widgets de ' . $zone, 'bold') . PHP_EOL;
+    echo clstr(str_repeat('-', 50), 'dim') . PHP_EOL . PHP_EOL;
+
+    foreach ($order as $index => $key) {
+        $widget = $widgets[$key];
+        $origin = $widget['type'] === 'theme' ? 'tema' : 'mod';
+        $label = str_pad((string) ($index + 1) . '.', 4) . str_pad($widget['label'], 24);
+
+        echo '  ' . clstr($label, 'bold')
+            . clstr(str_pad('[' . $origin . ']', 8), 'dim')
+            . clstr($key, 'cyan') . PHP_EOL;
+    }
+
+    echo PHP_EOL;
+    echo clstr('  Zonas disponibles:', 'dim') . PHP_EOL;
+    foreach ($registry->getZones() as $zoneKey => $zoneLabel) {
+        echo '    ' . clstr($zoneKey, 'cyan') . ' - ' . $zoneLabel . PHP_EOL;
+    }
+    echo PHP_EOL;
+    echo clstr('  Posiciones disponibles: first, last, before:<clave>, after:<clave>', 'dim') . PHP_EOL;
+    echo clstr('  (se declaran en el mod.json del widget)', 'dim') . PHP_EOL;
+    echo PHP_EOL;
+}

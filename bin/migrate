@@ -1,0 +1,45 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * BigBang Migrate - Ejecutar migraciones pendientes
+ *
+ * Uso:
+ *   bin/migrate [comando]
+ *
+ * Comandos:
+ *   run       Ejecutar migraciones pendientes (por defecto)
+ *   rollback  Revertir última migración
+ *   status    Ver estado de migraciones
+ */
+
+if (php_sapi_name() !== 'cli') {
+    die('Este script solo se ejecuta desde la línea de comandos.' . PHP_EOL);
+}
+
+$command = $argv[1] ?? 'run';
+
+$validCommands = ['run', 'rollback', 'status'];
+
+if (!in_array($command, $validCommands)) {
+    echo PHP_EOL;
+    echo "  \033[31m✗\033[0m Comando desconocido: {$command}" . PHP_EOL;
+    echo PHP_EOL;
+    echo "  Comandos válidos: " . implode(', ', $validCommands) . PHP_EOL;
+    echo PHP_EOL;
+    exit(1);
+}
+
+$consoleCommand = match ($command) {
+    'run' => 'migrate',
+    'rollback' => 'migrate:rollback',
+    'status' => 'migrate:status',
+};
+
+$consolePath = dirname(__DIR__) . '/bin/console';
+$fullCommand = "php " . escapeshellarg($consolePath) . " " . escapeshellarg($consoleCommand) . " 2>&1";
+
+passthru($fullCommand, $exitCode);
+exit($exitCode);

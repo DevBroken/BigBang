@@ -1,0 +1,23 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * BigBang DB Reset - Reiniciar base de datos (drop + migrate + seed)
+ *
+ * Uso:
+ *   bin/db-reset
+ *
+ * ADVERTENCIA: ¡Esto ELIMINARÁ todos los datos!
+ */
+
+if (php_sapi_name() !== 'cli') {
+    die('Este script solo se ejecuta desde la línea de comandos.' . PHP_EOL);
+}
+
+$consolePath = dirname(__DIR__) . '/bin/console';
+$command = "php " . escapeshellarg($consolePath) . " db:reset 2>&1";
+
+passthru($command, $exitCode);
+exit($exitCode);

@@ -1,0 +1,161 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * BigBang Setup - Inicializar proyecto
+ *
+ * Uso:
+ *   bin/setup
+ */
+
+if (php_sapi_name() !== 'cli') {
+    die('Este script solo se ejecuta desde la línea de comandos.' . PHP_EOL);
+}
+
+define('BASE_PATH', dirname(__DIR__));
+
+$colors = [
+    'red' => "\033[31m", 'green' => "\033[32m", 'yellow' => "\033[33m",
+    'blue' => "\033[34m", 'cyan' => "\033[36m", 'bold' => "\033[1m", 'dim' => "\033[2m", 'reset' => "\033[0m",
+];
+
+function c(string $text, string $color): string
+{
+    global $colors;
+    return ($colors[$color] ?? '') . $text . ($colors['reset'] ?? '');
+}
+
+function paso(string $text): void
+{
+    echo PHP_EOL . c('  → ', 'cyan') . c($text, 'bold') . PHP_EOL;
+}
+
+function ok(string $text): void
+{
+    echo c('    ✓ ', 'green') . $text . PHP_EOL;
+}
+
+function error(string $text): void
+{
+    echo c('    ✗ ', 'red') . $text . PHP_EOL;
+}
+
+function aviso(string $text): void
+{
+    echo c('    ⚠ ', 'yellow') . $text . PHP_EOL;
+}
+
+echo PHP_EOL;
+echo c(' Configuración de BigBang', 'bold') . PHP_EOL;
+echo c(str_repeat('─', 50), 'dim') . PHP_EOL;
+
+// Paso 1: Verificar versión de PHP
+paso('Verificando versión de PHP');
+if (version_compare(PHP_VERSION, '8.3.0', '<')) {
+    error('Se requiere PHP 8.3+. Actual: ' . PHP_VERSION);
+    exit(1);
+}
+ok('PHP ' . PHP_VERSION);
+
+// Paso 2: Verificar extensiones
+paso('Verificando extensiones de PHP');
+$required = ['pdo', 'pdo_mysql', 'mbstring', 'json', 'openssl', 'fileinfo'];
+$missing = [];
+foreach ($required as $ext) {
+    if (!extension_loaded($ext)) {
+        $missing[] = $ext;
+    }
+}
+if (!empty($missing)) {
+    error('Faltan: ' . implode(', ', $missing));
+    exit(1);
+}
+ok('Todas las extensiones requeridas están cargadas');
+
+// Paso 3: Verificar Composer autoload
+paso('Verificando Composer autoload');
+$autoloadPath = BASE_PATH . '/vendor/autoload.php';
+if (!file_exists($autoloadPath)) {
+    error('vendor/autoload.php no encontrado. Ejecuta: composer install');
+    exit(1);
+}
+ok('Autoloader encontrado');
+
+require $autoloadPath;
+
+// Paso 4: Verificar archivo .env
+paso('Verificando archivo .env');
+$envPath = BASE_PATH . '/.env';
+$envExamplePath = BASE_PATH . '/.env.example';
+
+if (!file_exists($envPath)) {
+    if (file_exists($envExamplePath)) {
+        copy($envExamplePath, $envPath);
+        ok('.env creado desde .env.example');
+        aviso('Por favor edita .env con tus credenciales de base de datos');
+    } else {
+        error('.env no encontrado y no hay .env.example disponible');
+    }
+} else {
+    ok('.env existe');
+}
+
+// Paso 5: Cargar entorno
+$dotenv = Dotenv\Dotenv::createImmutable(BASE_PATH);
+$dotenv->load();
+
+// Paso 6: Generar APP_KEY si está vacía
+paso('Verificando APP_KEY');
+$appKey = $_ENV['APP_KEY'] ?? '';
+if (empty($appKey) || strlen($appKey) < 32) {
+    $newKey = bin2hex(random_bytes(32));
+
+    $envContent = file_get_contents($envPath);
+    if (str_contains($envContent, 'APP_KEY=')) {
+        $envContent = preg_replace('/APP_KEY=.*/', 'APP_KEY=' . $newKey, $envContent);
+    } else {
+        $envContent .= PHP_EOL . 'APP_KEY=' . $newKey . PHP_EOL;
+    }
+    file_put_contents($envPath, $envContent);
+    ok('Nueva APP_KEY generada');
+} else {
+    ok('APP_KEY existe');
+}
+
+// Paso 7: Verificar conexión a base de datos
+paso('Verificando conexión a base de datos');
+$container = require BASE_PATH . '/bootstrap/app.php';
+
+try {
+    $db = $container->get(App\Database\DatabaseInterface::class);
+    $db->connect();
+    ok('Base de datos conectada (' . ($_ENV['DB_DRIVER'] ?? 'mysql') . ')');
+} catch (\Exception $e) {
+    error('Error de conexión: ' . $e->getMessage());
+    aviso('Verifica las credenciales de tu base de datos en .env');
+}
+
+// Paso 8: Verificar permisos de storage
+paso('Verificando permisos de almacenamiento');
+$storageDirs = ['storage/cache', 'storage/logs', 'storage/uploads', 'storage/cache/cache'];
+foreach ($storageDirs as $dir) {
+    $fullPath = BASE_PATH . '/' . $dir;
+    if (!is_dir($fullPath)) {
+        @mkdir($fullPath, 0755, true);
+    }
+    if (!is_writable($fullPath)) {
+        aviso("Sin permisos de escritura: {$dir}");
+    }
+}
+ok('Directorios de almacenamiento listos');
+
+// Final
+echo PHP_EOL;
+echo c(' ¡Configuración completada!', 'bold') . PHP_EOL;
+echo PHP_EOL;
+echo '  Próximos pasos:' . PHP_EOL;
+echo '  ' . c('bin/console migrate', 'cyan') . '  - Ejecutar migraciones' . PHP_EOL;
+echo '  ' . c('bin/console serve', 'cyan') . '     - Iniciar servidor' . PHP_EOL;
+echo PHP_EOL;

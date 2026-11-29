@@ -1,0 +1,88 @@
+# Comentar u omitir "Options -Indexes" si falla
+Options -Indexes
+
+# Bloquear acceso a archivos ocultos
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Cabeceras de seguridad
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Caché de archivos estáticos
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|woff2|woff|ttf)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+# Motor de Reescritura compatible
+RewriteEngine On
+RewriteBase /
+
+# El archivo de verificación de propiedad debe seguir accesible.
+RewriteRule ^\.well-known/ - [L]
+
+# Uploads de usuarios (avatares y portadas): /uploads/... -> storage/uploads/...
+RewriteCond %{DOCUMENT_ROOT}/storage/uploads/$1 -f [OR]
+RewriteCond %{DOCUMENT_ROOT}/storage/uploads/$1 -d
+RewriteRule ^uploads/(.*)$ storage/uploads/$1 [L]
+
+# Assets de páginas instalables: /pages/<slug>/css|js|... -> extends/pages/<slug>/assets/...
+RewriteCond %{DOCUMENT_ROOT}/extends/pages/$1/assets/$2/$3 -f
+RewriteRule ^pages/([^/]+)/(css|js|images|img|fonts)/(.*)$ extends/pages/$1/assets/$2/$3 [L]
+
+# Rutas limpias de assets del tema
+RewriteCond %{DOCUMENT_ROOT}/extends/themes/$1/assets/$2/$3 -f
+RewriteRule ^([^/]+)/(css|js|images|img|fonts)/(.*)$ extends/themes/$1/assets/$2/$3 [L]
+
+# Rutas limpias de assets del dashboard
+RewriteCond %{DOCUMENT_ROOT}/resources/system/dashboard/assets/$1 -f
+RewriteRule ^system/(.*)$ resources/system/dashboard/assets/$1 [L]
+
+# IMPORTANTE: estos bloqueos deben ir ANTES de la regla que permite archivos
+# existentes. Si van después, %{REQUEST_FILENAME} -f coincide primero y el
+# bloqueo nunca se ejecuta (archivos como composer.json quedaban públicos).
+
+# Bloquear acceso a directorios sensibles.
+# extends/ contiene el código de páginas, mods y plugins instalados:
+# servirlo expondría el código fuente y permitiría ejecutar .php directamente.
+# bin/, scripts/, tools/ y tests/ son herramientas CLI que no deben ser
+# ejecutables ni descargables desde la web.
+#
+# No se incluyen extends/ ni storage/ aquí: son destinos de las rewrites de
+# assets/uploads y bloquearlos en la segunda pasada rompía el CSS/JS del sitio.
+# extends/ está protegido por extends/.htaccess (deniega .php/.tpl/.json/.md)
+# y storage/ ya es bloqueado por la configuración del hosting.
+RewriteRule ^(vendor|app|config|bootstrap|database|routes|bin|scripts|tools|tests|\.git|\.old)(/|$) - [F,L]
+
+# Bloquear acceso a archivos sensibles (antes de la regla de archivos existentes)
+RewriteRule ^(\.env|composer\.json|composer\.lock|README\.md|phpunit\.xml\.dist|devbroken\.php|\.htaccess)$ - [F,L]
+
+# Defensa en profundidad: por nombre de archivo, funcione o no el rewrite.
+<FilesMatch "^(composer\.json|composer\.lock|README\.md|phpunit\.xml\.dist)$">
+    Require all denied
+</FilesMatch>
+
+# Permitir archivos y carpetas que existen físicamente (después de los bloqueos)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Enrutar todo lo demás al index.php
+RewriteRule ^ index.php [QSA,L]

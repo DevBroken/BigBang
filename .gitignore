@@ -1,0 +1,58 @@
+# Composer
+/vendor/
+
+# PHPUnit
+/.phpunit.cache/
+.phpunit.result.cache
+
+# Environment
+.env
+.env.local
+.env.production
+*.md
+
+# Permitir estos archivos *.md
+!README.md
+!technical.md
+!/.wiki/*.md
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Herramientas CLI: SÍ se versionan (build-packages.php, create-extension.php).
+# Los ZIP que generan van a storage/downloads/ y ya están ignorados.
+
+# Extends
+/extends/mods/*
+/extends/pages/*
+/extends/plugins/*
+/extends/themes/*
+!/extends/themes/default/
+
+# Storage
+/storage/.installed
+/storage/verificacion.hmac
+/storage/backups/
+/storage/cache/*
+/storage/downloads/*
+/storage/logs/*
+/storage/sessions/*
+/storage/uploads/*
+/templates_c/
+!/storage/cache/.gitkeep
+!/storage/downloads/.gitkeep
+!/storage/logs/.gitkeep
+!/storage/sessions/.gitkeep
+!/storage/uploads/.gitkeep
+
+# Old code (reference only)
+.agents/
+.well-known/
+.wiki/index.html

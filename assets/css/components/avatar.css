@@ -1,0 +1,91 @@
+/* BigBang - Avatar Component - Redesign */
+
+/* Avatar Base */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    background: var(--color-surface);
+    flex-shrink: 0;
+    position: relative;
+}
+
+.avatar img,
+.avatar picture {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Avatar Sizes */
+.avatar-xs { width: 24px; height: 24px; }
+.avatar-sm { width: 32px; height: 32px; }
+.avatar-md { width: 48px; height: 48px; }
+.avatar-lg { width: 64px; height: 64px; }
+.avatar-xl { width: 96px; height: 96px; }
+.avatar-2xl { width: 120px; height: 120px; }
+
+/* Avatar with status indicator */
+.avatar-wrapper {
+    position: relative;
+    display: inline-flex;
+}
+
+.avatar-status {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.avatar-status-online { background: var(--color-success); }
+.avatar-status-offline { background: var(--color-text-secondary); }
+.avatar-status-away { background: var(--color-warning); }
+.avatar-status-busy { background: var(--color-error); }
+
+/* Avatar with border */
+.avatar-bordered {
+    border: 2px solid var(--color-primary);
+    box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.3);
+}
+
+/* Avatar group */
+.avatar-group {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.avatar-group .avatar {
+    margin-left: -8px;
+    border: 2px solid var(--color-bg);
+    transition: transform var(--transition-fast);
+}
+
+.avatar-group .avatar:hover {
+    transform: translateY(-2px);
+    z-index: 1;
+}
+
+.avatar-group .avatar:last-child {
+    margin-left: 0;
+}
+
+/* Fallback icon */
+.avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+}

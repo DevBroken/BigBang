@@ -1,0 +1,1 @@
+<span class="badge" style="color:{$color};background:color-mix(in srgb, {$color} 20%, black);">{$text}</span>

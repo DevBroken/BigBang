@@ -1,0 +1,385 @@
+/**
+ * Dev Framework - Plugin Styles
+ * Modal, Toast, Dropdown, Tab
+ * Uses CSS variables from system.css
+ * Animations via CSS transitions
+ */
+
+/* ========================================
+   Modal
+   ======================================== */
+
+.dev-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.dev-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    pointer-events: none;
+}
+
+.dev-modal-open {
+    pointer-events: auto;
+}
+
+.dev-modal-dialog {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    max-height: 85vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: scale(0.92) translateY(-30px);
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dev-modal-open .dev-modal-dialog {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.dev-modal-closing .dev-modal-dialog {
+    opacity: 0;
+    transform: scale(0.92) translateY(-20px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.dev-modal-sm .dev-modal-dialog { width: 360px; max-width: 90vw; }
+.dev-modal-md .dev-modal-dialog { width: 500px; max-width: 90vw; }
+.dev-modal-lg .dev-modal-dialog { width: 700px; max-width: 90vw; }
+
+.dev-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-lg) var(--spacing-lg) 0;
+}
+
+.dev-modal-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+}
+
+.dev-modal-close {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+    transition: all var(--transition-fast);
+}
+
+.dev-modal-close:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+}
+
+.dev-modal-body {
+    padding: var(--spacing-lg);
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+}
+
+.dev-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-sm);
+    padding: 0 var(--spacing-lg) var(--spacing-lg);
+}
+
+.dev-modal-footer .btn {
+    min-width: 90px;
+}
+
+/* ========================================
+   Toast
+   ======================================== */
+
+.dev-toast-container {
+    position: fixed;
+    z-index: 11000;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+    pointer-events: none;
+}
+
+.dev-toast-container[data-position="top-right"] {
+    top: var(--spacing-lg);
+    right: var(--spacing-lg);
+}
+
+.dev-toast-container[data-position="top-left"] {
+    top: var(--spacing-lg);
+    left: var(--spacing-lg);
+}
+
+.dev-toast-container[data-position="bottom-right"] {
+    bottom: var(--spacing-lg);
+    right: var(--spacing-lg);
+}
+
+.dev-toast-container[data-position="bottom-left"] {
+    bottom: var(--spacing-lg);
+    left: var(--spacing-lg);
+}
+
+.dev-toast-container[data-position="top-center"] {
+    top: var(--spacing-lg);
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.dev-toast {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-left: 4px solid;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    min-width: 280px;
+    max-width: 400px;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateX(100px) scale(0.9);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.21, 1.02, 0.73, 1);
+}
+
+.dev-toast-visible {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+}
+
+.dev-toast-hiding {
+    opacity: 0;
+    transform: translateX(100px) scale(0.9);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.dev-toast-success { border-left-color: var(--color-success); }
+.dev-toast-error { border-left-color: var(--color-error); }
+.dev-toast-warning { border-left-color: var(--color-warning); }
+.dev-toast-info { border-left-color: var(--color-primary); }
+
+.dev-toast-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+.dev-toast-message {
+    flex: 1;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    line-height: 1.4;
+}
+
+.dev-toast-close {
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 2px 6px;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+}
+
+.dev-toast-close:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+}
+
+/* Notificaciones en vivo: el toast lleva texto + enlace opcional. */
+.dev-toast-notif .dev-toast-message { display: block; }
+.dev-toast-notif-time {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.78em;
+    color: var(--color-text-secondary);
+}
+.dev-toast-notif-link {
+    display: inline-block;
+    margin-top: 4px;
+    color: var(--color-primary);
+    font-size: 0.82em;
+    text-decoration: none;
+}
+.dev-toast-notif-link:hover { text-decoration: underline; }
+
+/* ========================================
+   Modal de avisos del admin
+   ======================================== */
+/* Modal de avisos del admin: usa su propia clase para no colisionar con
+   .dev-modal (que tiene pointer-events:none hasta recibir .dev-modal-open). */
+.admin-message-modal {
+    position: fixed; inset: 0; z-index: 12000;
+    display: grid; place-items: center; padding: var(--spacing-md);
+    pointer-events: auto;
+}
+.admin-message-modal[hidden] { display: none !important; }
+.admin-message-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.7); }
+.admin-message-card {
+    position: relative; width: min(420px, 100%);
+    padding: var(--spacing-lg);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 16px 48px rgba(0,0,0,.5);
+}
+.admin-message-card h3 { margin: 0 0 var(--spacing-sm); font-size: var(--font-size-lg); color: var(--color-text); }
+.admin-message-card p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.5; }
+.admin-message-actions { display: flex; justify-content: flex-end; margin-top: var(--spacing-lg); }
+
+/* ========================================
+   Dropdown
+   ======================================== */
+
+.dev-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 200px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    z-index: 5000;
+    display: none;
+    opacity: 0;
+    transform-origin: top center;
+    transform: scaleY(0.8) translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    padding: var(--spacing-xs) 0;
+}
+
+.dev-dropdown-open {
+    display: block;
+    opacity: 1;
+    transform: scaleY(1) translateY(0);
+}
+
+.dev-dropdown-closing {
+    opacity: 0;
+    transform: scaleY(0.8) translateY(-8px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.dev-dropdown-item {
+    display: block;
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    transition: background var(--transition-fast);
+    cursor: pointer;
+}
+
+.dev-dropdown-item:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.dev-dropdown-divider {
+    height: 1px;
+    background: var(--color-border);
+    margin: var(--spacing-xs) 0;
+}
+
+.dev-dropdown-header {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-secondary);
+}
+
+/* ========================================
+   Tabs
+   ======================================== */
+
+.dev-tab-panel {
+    display: none;
+}
+
+.dev-tab-panel.active {
+    display: block;
+}
+
+.dev-tab-entering {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.dev-tab-entering.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.dev-tab-leaving {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dev-tab-nav {
+    display: flex;
+    border-bottom: 2px solid var(--color-border);
+    margin-bottom: var(--spacing-lg);
+}
+
+.dev-tab-trigger {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.dev-tab-trigger:hover {
+    color: var(--color-text);
+}
+
+.dev-tab-trigger.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}

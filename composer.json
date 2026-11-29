@@ -1,0 +1,64 @@
+{
+    "name": "devbroken/bigbang",
+    "description": "BigBang: Plataforma social y compartidor de enlaces con arquitectura modular y segura",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "DevBroken",
+            "email": "devbrokenar@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "config": {
+        "preferred-install": "source",
+        "platform": {
+            "php": "8.3.0"
+        },
+        "audit": {
+            "abandoned": "fail"
+        },
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "require": {
+        "php": ">=8.3",
+        "php-di/php-di": "^7.0",
+        "phpmailer/phpmailer": "^6.8",
+        "pragmarx/google2fa": "^9.1",
+        "smarty/smarty": "^5.8",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\": "database/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "security-check": "@composer audit",
+        "security-check-dev": "@composer audit --dev",
+        "audit:report": "@php scripts/audit-report.php",
+        "audit:report-dev": "@php scripts/audit-report.php --dev",
+        "install:dev": "composer install",
+        "install:prod": "composer install --optimize-autoloader --no-dev",
+        "update:packages": "composer update",
+        "update:security": "composer update --with-all-dependencies",
+        "test": "phpunit",
+        "test:coverage": "phpunit --coverage-text",
+        "analyse": "phpstan analyse --no-progress",
+        "analyse:level": "phpstan analyse --no-progress --level"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.3",
+        "phpunit/phpunit": "^11.5"
+    }
+}

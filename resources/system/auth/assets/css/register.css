@@ -1,0 +1,156 @@
+/* BigBang - Register Form Validation Styles */
+
+/* ========================================
+   Password Wrapper & Toggle Button
+   ======================================== */
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper .form-input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-secondary);
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+.password-toggle:hover {
+    background: var(--color-bg);
+    border-color: var(--color-text-secondary);
+    color: var(--color-text);
+}
+
+.password-toggle:active {
+    transform: translateY(-50%) scale(0.95);
+}
+
+.password-toggle.active {
+    background: rgba(10, 132, 255, 0.08);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.password-toggle.active:hover {
+    background: rgba(10, 132, 255, 0.12);
+}
+
+.password-toggle svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* ========================================
+   Field Validation States
+   ======================================== */
+
+.field-success {
+    border-color: var(--color-success) !important;
+    background-color: rgba(63, 185, 80, 0.03);
+}
+
+.field-success:focus {
+    border-color: var(--color-success) !important;
+    box-shadow: 0 0 0 3px rgba(63, 185, 80, 0.12), inset 0 1px 2px rgba(63, 185, 80, 0.05) !important;
+    background-color: rgba(63, 185, 80, 0.02);
+}
+
+.field-error {
+    border-color: var(--color-error) !important;
+    background-color: rgba(248, 81, 73, 0.03);
+}
+
+.field-error:focus {
+    border-color: var(--color-error) !important;
+    box-shadow: 0 0 0 3px rgba(248, 81, 73, 0.12), inset 0 1px 2px rgba(248, 81, 73, 0.05) !important;
+    background-color: rgba(248, 81, 73, 0.02);
+}
+
+/* ========================================
+   Password Strength Meter
+   ======================================== */
+
+.password-strength {
+    margin-top: 8px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--color-border);
+    overflow: visible;
+    position: relative;
+}
+
+.password-strength::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    border-radius: 3px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s ease;
+}
+
+.password-strength.strength-weak::after {
+    width: 20%;
+    background: var(--color-error);
+}
+
+.password-strength.strength-fair::after {
+    width: 50%;
+    background: #f0883e;
+}
+
+.password-strength.strength-good::after {
+    width: 75%;
+    background: #58a6ff;
+}
+
+.password-strength.strength-strong::after {
+    width: 100%;
+    background: var(--color-success);
+}
+
+.password-strength[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    letter-spacing: 0.01em;
+}
+
+.password-strength.strength-weak[data-label]::before { color: var(--color-error); }
+.password-strength.strength-fair[data-label]::before { color: #f0883e; }
+.password-strength.strength-good[data-label]::before { color: #58a6ff; }
+.password-strength.strength-strong[data-label]::before { color: var(--color-success); }
+
+/* ========================================
+   Form Group Adjustments
+   ======================================== */
+
+.form-group {
+    position: relative;
+}
+
+.form-group .form-help {
+    transition: opacity 0.2s ease;
+}

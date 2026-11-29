@@ -1,0 +1,135 @@
+/* BigBang - Card Component - Design System
+ * Sistema sobrio, plano, jerarquía por border.
+ * Sin sombras, sin rotations, sin "juicy" effects.
+ */
+
+/* Base Card */
+.card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    position: relative;
+}
+
+/* Card Sections */
+.card-header {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.card-body {
+    padding: var(--spacing-md) var(--spacing-lg);
+    flex: 1;
+}
+
+.card-footer {
+    padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-md);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Card Title */
+.card-title {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+    line-height: var(--leading-normal);
+}
+
+.card-header > .card-title {
+    font-size: var(--font-size-sm);
+}
+
+/* Card Subtitle */
+.card-subtitle {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin-top: 2px;
+    font-weight: 400;
+}
+
+/* Card Text */
+.card-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    line-height: var(--leading-relaxed);
+    margin: 0;
+}
+
+.card-text:not(:last-child) {
+    margin-bottom: var(--spacing-md);
+}
+
+/* Card Link */
+.card-link {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color var(--transition-fast);
+}
+.card-link:hover {
+    color: var(--color-primary-light);
+    text-decoration: underline;
+}
+
+/* Card Image */
+.card-img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.card-img-top {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.card-img-bottom {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+/* Card Actions */
+.card-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+}
+
+/* Card Accents (sutil, solo left border) */
+.card-accent {
+    border-left: 3px solid var(--color-primary);
+}
+.card-accent-success {
+    border-left: 3px solid var(--color-success);
+}
+.card-accent-warning {
+    border-left: 3px solid var(--color-warning);
+}
+.card-accent-danger {
+    border-left: 3px solid var(--color-error);
+}
+
+/* Card Sizes */
+.card-sm .card-header,
+.card-sm .card-body,
+.card-sm .card-footer {
+    padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.card-lg .card-header,
+.card-lg .card-body,
+.card-lg .card-footer {
+    padding: var(--spacing-xl);
+}
+
+/* Card Group */
+.card-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+}

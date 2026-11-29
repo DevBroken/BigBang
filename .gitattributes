@@ -1,0 +1,14 @@
+# Forzar LF en el repo para que el código sea idéntico en Windows y Linux.
+* text=auto eol=lf
+
+# Binarios: no normalizar.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
