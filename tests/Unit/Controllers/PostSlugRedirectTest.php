@@ -28,23 +28,19 @@ final class PostSlugRedirectTest extends TestCase
         $container = require BASE_PATH . '/bootstrap/app.php';
         \App\Database\DB::setContainer($container);
 
+        // bootstrap/app.php registra un error handler y uno de excepciones.
+        // Un único finally los devuelve a PHPUnit también en el caso skip.
         try {
             $posts = $container->get(\App\Repository\PostRepository::class)->getLatest(1);
-        } catch (\Throwable $e) {
-            restore_error_handler();
-            restore_exception_handler();
-            throw $e;
-        }
-        if ($posts === []) {
-            self::markTestSkipped('No hay posts en la BD de pruebas.');
-        }
-        $post = $posts[0];
+            if ($posts === []) {
+                self::markTestSkipped('No hay posts en la BD de pruebas.');
+            }
+            $post = $posts[0];
 
-        $request = new \App\Http\Request();
-        $request->setParams(['slug' => (string) $post->id]);
-        $response = $container->get(\App\Http\Response::class);
+            $request = new \App\Http\Request();
+            $request->setParams(['slug' => (string) $post->id]);
+            $response = $container->get(\App\Http\Response::class);
 
-        try {
             $container->get(\App\Http\Controllers\Post\PostController::class)->show($request, $response);
             self::assertSame('/posts/' . $post->slug, $response->getHeaders()['Location'] ?? null);
         } finally {
