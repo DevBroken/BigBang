@@ -30,7 +30,7 @@ use App\Support\Logger;
  *  - `posts.sidebar`             → columna lateral dePosts
  *  - `perfil.sidebar`            → columna lateral del perfil
  *  - `page.<slug>.sidebar`       → columna lateral de una página instalada
- *                                  (p. ej. `page.comunidades.sidebar`)
+ *                                  (p. ej. `page.mi-pagina.sidebar`)
  *
  * Hay dos tipos de widget:
  *

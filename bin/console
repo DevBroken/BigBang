@@ -89,7 +89,7 @@ function showHelp(array $commands): void
     echo PHP_EOL;
     echo clstr('  Ejemplos:', 'dim') . PHP_EOL;
     echo '    ' . clstr('bin/console extension:scan paquete.zip', 'dim') . PHP_EOL;
-    echo '    ' . clstr('bin/console extension:scan extends/pages/comunidades', 'dim') . PHP_EOL;
+    echo '    ' . clstr('bin/console extension:scan extends/pages/mi-pagina', 'dim') . PHP_EOL;
     echo '    ' . clstr('bin/console extension:check', 'dim') . PHP_EOL;
     echo '    ' . clstr('bin/console widget:order', 'dim') . PHP_EOL;
     echo '    ' . clstr('bin/console widget:order --zone=posts.sidebar', 'dim') . PHP_EOL;
