@@ -15,6 +15,8 @@ declare(strict_types=1);
  */
 
 use App\Http\Controllers\Admin\ExtensionBuilderController;
+use App\Http\Controllers\Admin\ExtensionPageController;
+use App\Http\Middleware\RequirePermission;
 
 /**
  * Admin: creación y empaquetado de extensiones.
@@ -24,6 +26,7 @@ use App\Http\Controllers\Admin\ExtensionBuilderController;
  */
 
 $requireSuperAdmin = $container->get('middleware.superadmin');
+$requireAdmin = $container->get(RequirePermission::class);
 
 $router->get('/admin/extensions/create', [ExtensionBuilderController::class, 'createForm']);
 $router->middleware('GET', '/admin/extensions/create', $requireSuperAdmin);
@@ -36,3 +39,10 @@ $router->middleware('POST', '/admin/extensions/package/{type}/{slug}', $requireS
 
 $router->get('/admin/extensions/download/{slug}', [ExtensionBuilderController::class, 'download']);
 $router->middleware('GET', '/admin/extensions/download/{slug}', $requireSuperAdmin);
+
+// Página genérica de administración de una extensión activa (estilo WordPress).
+$router->get('/admin/extensions/manage/{slug}', [ExtensionPageController::class, 'show']);
+$router->middleware('GET', '/admin/extensions/manage/{slug}', $requireAdmin);
+
+$router->post('/admin/extensions/manage/{slug}/action', [ExtensionPageController::class, 'action']);
+$router->middleware('POST', '/admin/extensions/manage/{slug}/action', $requireAdmin);

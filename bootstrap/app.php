@@ -118,21 +118,23 @@ $builder->addDefinitions([
     // Theme Loader
     ThemeLoader::class => \DI\factory(function ($container) {
         $themesPath = BASE_PATH . '/extends/themes';
-        $db = $container->get(App\Database\DatabaseInterface::class);
-        $activeTheme = 'default';
-        
+        $activeTheme = $_ENV['ACTIVE_THEME'] ?? 'default';
+
+        // Durante la instalación el .env todavía tiene placeholders y el
+        // factory de BD no puede construirse. El tema default basta para
+        // renderizar el asistente y para correr los tests sin base de datos.
         try {
+            $db = $container->get(App\Database\DatabaseInterface::class);
             $result = $db->fetch(
                 "SELECT value FROM @settings WHERE `group` = 'app' AND `key` = 'theme' LIMIT 1"
             );
             if (is_array($result) && isset($result['value']) && $result['value'] !== '') {
                 $activeTheme = (string) $result['value'];
             }
-        } catch (\Exception $e) {
-            // Fallback to env or default
-            $activeTheme = $_ENV['ACTIVE_THEME'] ?? 'default';
+        } catch (\Throwable $e) {
+            // Sin base de datos configurada se usa el tema por defecto.
         }
-        
+
         return new ThemeLoader($themesPath, $activeTheme);
     }),
 
@@ -380,6 +382,7 @@ $builder->addDefinitions([
 
 // Build the container
 $container = $builder->build();
+\App\Core\App::setContainer($container);
 
 // Register global error/exception handlers
 $logger = $container->get(Logger::class);
