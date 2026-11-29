@@ -3,6 +3,8 @@
 <meta name="description" content="{$meta_description|default:'BigBang - Tu red social de link-sharing favorita'}">
 <title>{$title|default:'BigBang'}</title>
 <meta name="csrf-token" content="{$csrf_token|default:''|escape:'html'}">
+{* Punto de extensión: las extensiones activas pueden aportar etiquetas de head. *}
+{do_action hook='head_meta'}
 {preload fonts=["Inter.woff2","material-symbols-outlined.woff2"]}
 {block name=head_extra}
 {assets favicons=["favicon.ico","favicon.png"]}

@@ -22,6 +22,7 @@ use App\Smarty\Handler\DoActionHandler;
 use App\Smarty\Handler\PreloadHandler;
 use App\Smarty\Handler\ScriptsHandler;
 use App\Smarty\Handler\StylesHandler;
+use App\Support\Html;
 use Smarty\Extension\Base;
 
 class BigBangExtension extends Base
@@ -56,6 +57,7 @@ class BigBangExtension extends Base
 
                 return number_format($abbreviated, $precision) . $units[$pow];
             },
+            'absolute_url' => static fn (string $path): string => Html::absolute($path),
             'base64_encode' => static fn (string $string): string => base64_encode($string),
             'print_r' => static function (mixed $value): string {
                 if (is_array($value) || is_object($value)) {

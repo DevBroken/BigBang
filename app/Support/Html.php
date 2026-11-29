@@ -40,6 +40,54 @@ final class Html
         return ($this->baseUrl ?: '') . $path;
     }
 
+    /**
+     * Base absoluta (esquema + host) para meta tags y URLs compartibles.
+     *
+     * APP_URL tiene prioridad cuando está configurado; si no, se deriva del
+     * request real, respetando X-Forwarded-Proto detrás de un proxy.
+     */
+    public static function absoluteBase(): string
+    {
+        $configured = trim((string) ($_ENV['APP_URL'] ?? ''));
+        if ($configured !== '' && preg_match('#^https?://#i', $configured) === 1) {
+            $parts = parse_url($configured);
+            if (is_array($parts) && isset($parts['scheme'], $parts['host'])) {
+                $port = isset($parts['port']) ? ':' . $parts['port'] : '';
+                return $parts['scheme'] . '://' . $parts['host'] . $port;
+            }
+        }
+
+        $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+            || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        if (preg_match('/^[a-z0-9.\-:\[\]]+$/i', $host) !== 1) {
+            $host = 'localhost';
+        }
+
+        return ($isHttps ? 'https' : 'http') . '://' . $host;
+    }
+
+    /**
+     * Convierte una ruta interna en URL absoluta. Las absolutas se devuelven
+     * igual; las protocol-relative heredan el esquema de la base.
+     */
+    public static function absolute(string $path): string
+    {
+        $path = trim($path);
+        if ($path === '') {
+            return '';
+        }
+        if (preg_match('#^https?://#i', $path) === 1) {
+            return $path;
+        }
+        if (str_starts_with($path, '//')) {
+            $scheme = str_starts_with(self::absoluteBase(), 'https://') ? 'https' : 'http';
+            return $scheme . ':' . $path;
+        }
+
+        return self::absoluteBase() . '/' . ltrim($path, '/');
+    }
+
     public function asset(string $path): string
     {
         $path = ltrim($path, '/');
