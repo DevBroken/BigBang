@@ -82,33 +82,32 @@ final class LiveNotificationFormatterTest extends TestCase
         $this->assertArrayHasKey('icon', $payload);
     }
 
-    public function testNotificacionesDeComunidades(): void
+    public function testNotificacionesDePaginasInstalables(): void
     {
-        $n = $this->notification('community_topic_replied', [
-            'community' => 'Cine',
-            'community_slug' => 'cine',
-            'topic' => 'Mejor película del 2025',
-            'topic_slug' => 'mejor-pelicula-del-2025',
+        $n = $this->notification('page_custom_event', [
+            'text' => 'Alguien creó un tema en «Cine»',
+            'url' => '/mi-pagina/tema-1',
             'count' => 3,
         ]);
-        $n->targetType = 'community_topic';
+        $n->targetType = 'page';
 
-        $this->assertSame(
-            'Usuario3 y 2 más respondieron a tu tema «Mejor película del 2025»',
-            $n->getText()
-        );
-        $this->assertSame(
-            '/comunidades/cine/mejor-pelicula-del-2025',
-            $n->getUrl()
-        );
+        $payload = LiveNotificationFormatter::format($n);
 
-        $joined = $this->notification('community_joined', [
-            'community' => 'Cine',
-            'community_slug' => 'cine',
-        ]);
-        $joined->targetType = 'community';
-        $this->assertSame('Usuario3 se unió a tu comunidad «Cine»', $joined->getText());
-        $this->assertSame('/comunidades/cine', $joined->getUrl());
+        $this->assertSame('Alguien creó un tema en «Cine»', $payload['text']);
+        $this->assertSame('/mi-pagina/tema-1', $payload['url']);
+        $this->assertSame(3, $payload['count']);
+        $this->assertSame('icon-bell', $payload['icon']);
+    }
+
+    public function testUrlDeExtensionSoloAceptaRutasInternas(): void
+    {
+        $externa = $this->notification('page_custom_event', ['url' => '//ejemplo.com']);
+        $externa->targetType = 'page';
+        $this->assertSame('/notifications', $externa->getUrl());
+
+        $esquema = $this->notification('page_custom_event', ['url' => 'javascript:alert(1)']);
+        $esquema->targetType = 'page';
+        $this->assertSame('/notifications', $esquema->getUrl());
     }
 
     public function testTiempoRelativo(): void

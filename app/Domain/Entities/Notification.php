@@ -87,16 +87,6 @@ final class Notification extends Entity
             'photo_comment_replied' => "{$from} respondió a tu comentario en foto",
 
             // Follow
-            // Comunidades (página instalada)
-            'community_joined'        => "{$from} se unió a tu comunidad «" . ($extra['community'] ?? '') . "»",
-            'community_topic_created' => "{$from} creó el tema «" . ($extra['topic'] ?? '') . "» en «" . ($extra['community'] ?? '') . "»",
-            'community_topic_replied' => $count > 1
-                ? "{$from} y " . ($count - 1) . " más respondieron a tu tema «" . ($extra['topic'] ?? '') . "»"
-                : "{$from} respondió a tu tema «" . ($extra['topic'] ?? '') . "»",
-            'community_topic_followed' => $count > 1
-                ? "{$from} y " . ($count - 1) . " más están siguiendo tu tema «" . ($extra['topic'] ?? '') . "»"
-                : "{$from} está siguiendo tu tema «" . ($extra['topic'] ?? '') . "»",
-
             'message_received' => "{$from} te envió un mensaje privado",
             'user_followed'   => "{$from} te está siguiendo",
             'user_unfollowed' => "{$from} dejó de seguirte",
@@ -117,7 +107,11 @@ final class Notification extends Entity
             'system_warning'      => $extra['text'] ?? 'Tu cuenta tiene una advertencia',
             'system_rankup'       => "Subiste de rango: " . ($extra['rank_name'] ?? ''),
 
-            default => 'Nueva notificación',
+            // Las páginas instalables aportan su propio texto en data['text']
+            // (o data['message']). El core no necesita conocer sus tipos.
+            default => is_string($extra['text'] ?? null) ? $extra['text']
+                : (is_string($extra['message'] ?? null) ? $extra['message']
+                : ucwords(str_replace('_', ' ', $this->type))),
         };
 
         // Los productores guardan el título del post en data['target_title'].
@@ -141,15 +135,26 @@ final class Notification extends Entity
         return match ($this->targetType) {
             'post'    => $this->postUrl(),
             'comment' => $this->postUrl(),
-            'community' => '/comunidades/' . ($this->data['community_slug'] ?? ''),
-            'community_topic' => '/comunidades/' . ($this->data['community_slug'] ?? '')
-                . '/' . ($this->data['topic_slug'] ?? ''),
             'photo'   => '/photos/' . ($this->targetId ?? ''),
             'user'    => '/@' . ($this->data['username'] ?? ''),
             'message' => '/mensajes/' . ($this->data['conversation_id'] ?? ''),
             'wall'    => '/@' . ($this->data['username'] ?? '') . '/' . ($this->targetId ?? ''),
-            default   => '/notifications',
+            default   => $this->extensionUrl(),
         };
+    }
+
+    /**
+     * URL aportada por una página instalable. Solo se aceptan rutas relativas
+     * internas para que `data` no pueda inyectar un esquema `javascript:` o un
+     * protocol-relative que salga del sitio.
+     */
+    private function extensionUrl(): string
+    {
+        $url = $this->data['url'] ?? null;
+
+        return is_string($url) && str_starts_with($url, '/') && !str_starts_with($url, '//')
+            ? $url
+            : '/notifications';
     }
 
     /**
@@ -192,7 +197,6 @@ final class Notification extends Entity
             str_starts_with($this->type, 'photo_like')    => 'icon-heart',
             str_starts_with($this->type, 'photo_comment') => 'icon-message-circle',
             str_starts_with($this->type, 'photo_follow')  => 'icon-eye',
-            str_starts_with($this->type, 'community_')  => 'icon-users',
             str_starts_with($this->type, 'message_')    => 'icon-mail',
             str_starts_with($this->type, 'user_followed') => 'icon-user-plus',
             str_starts_with($this->type, 'user_unfollowed') => 'icon-user-minus',
@@ -217,7 +221,6 @@ final class Notification extends Entity
             str_starts_with($this->type, 'post_created')  => 'text-blue',
             str_starts_with($this->type, 'photo_created') => 'text-pink',
             str_starts_with($this->type, 'photo_like')    => 'text-red',
-            str_starts_with($this->type, 'community_')  => 'text-cyan',
             str_starts_with($this->type, 'message_')    => 'text-blue',
             str_starts_with($this->type, 'user_followed') => 'text-green',
             str_starts_with($this->type, 'user_unfollowed') => 'text-gray',
