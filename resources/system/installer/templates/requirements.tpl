@@ -32,9 +32,9 @@
 <div style="text-align: center; margin-top: 1rem;">
     <p style="font-size: 0.9rem; color: #666;">
         {if $allPassed}
-            <strong style="color: #16a34a;"><i class="icon-check" aria-hidden="true"></i> Todos los requisitos cumplidos</strong>
+            <strong style="color: #16a34a;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> Todos los requisitos cumplidos</strong>
         {else}
-            <strong style="color: #dc2626;"><i class="icon-x" aria-hidden="true"></i> Corrige los errores antes de continuar</strong>
+            <strong style="color: #dc2626;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg> Corrige los errores antes de continuar</strong>
         {/if}
     </p>
 </div>
