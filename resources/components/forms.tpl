@@ -28,6 +28,9 @@
         <input type="file" name="{$name}" id="{$name}" class="form-control"{if $accept} accept="{$accept}"{/if}{if $required} required{/if}>
     {elseif $type === 'checkbox'}
         <label class="form-check">
+            {* Un checkbox desmarcado no viaja en el POST; este hidden permite
+               al controlador distinguir "desmarcado" de "campo no mostrado". *}
+            <input type="hidden" name="{$name}_seen" value="1">
             <input type="checkbox" class="form-check-input" name="{$name}" id="{$name}" value="1"{if $value} checked{/if}>
             <span class="form-check-label">{$checkbox_label|default:$label}</span>
         </label>

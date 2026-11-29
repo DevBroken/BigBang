@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Auth\AuthService;
+use App\Auth\Session;
 use App\Http\BaseController;
 use App\Http\Request;
 use App\Http\Response;
@@ -51,13 +52,20 @@ final class SettingsController extends BaseController
     private SettingsRepository $settings;
     private ThemeRepository $themes;
     private Csrf $csrf;
+    private Session $session;
 
-    public function __construct(AuthService $auth, SettingsRepository $settings, ThemeRepository $themes, Csrf $csrf)
-    {
+    public function __construct(
+        AuthService $auth,
+        SettingsRepository $settings,
+        ThemeRepository $themes,
+        Csrf $csrf,
+        Session $session
+    ) {
         parent::__construct($auth);
         $this->settings = $settings;
         $this->themes = $themes;
         $this->csrf = $csrf;
+        $this->session = $session;
     }
 
     public function index(Request $request, Response $response): void
@@ -82,6 +90,7 @@ final class SettingsController extends BaseController
             'tabs' => SettingsTabs::all(),
             'active_tab' => $tab,
             'csrf' => $this->csrf->generate(),
+            'flash' => $this->session->getFlash('admin_settings'),
         ]);
     }
 
@@ -94,6 +103,10 @@ final class SettingsController extends BaseController
         }
 
         if (!$this->csrf->validate($token)) {
+            $this->session->flash('admin_settings', [
+                'type' => 'error',
+                'message' => 'No se pudo guardar: token no válido.',
+            ]);
             $response->redirect(SettingsTabs::url($returnTab));
             return;
         }
@@ -136,6 +149,10 @@ final class SettingsController extends BaseController
             }
         }
 
+        $this->session->flash('admin_settings', [
+            'type' => 'success',
+            'message' => 'Configuración guardada correctamente.',
+        ]);
         $response->redirect(SettingsTabs::url($returnTab));
     }
 

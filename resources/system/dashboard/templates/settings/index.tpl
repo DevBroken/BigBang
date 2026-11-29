@@ -5,6 +5,14 @@
     <h1>Configuración del Sitio</h1>
 </div>
 
+{if $flash}
+<script type="module">
+import { Toast } from '/assets/js/plugins/toast.js';
+const adminFlash = {$flash|json_encode};
+Toast[adminFlash.type === 'error' ? 'error' : 'success'](adminFlash.message);
+</script>
+{/if}
+
 <form method="POST" action="/admin/settings">
     <input type="hidden" name="_token" value="{$csrf}">
     <input type="hidden" name="return_tab" value="{$active_tab|default:'general'}">
