@@ -33,8 +33,9 @@ $postService = $container->get(PostService::class);
 $memberRepo = $container->get(MemberRepository::class);
 $commentRepo = $container->get(CommentRepository::class);
 $widgets = $container->get(WidgetRegistry::class);
+$categories = $container->get(\App\Repository\CategoryRepository::class)->findActive();
 
-$router->get('/', function ($request, $response) use ($auth, $postService, $memberRepo, $commentRepo, $widgets) {
+$router->get('/', function ($request, $response) use ($auth, $postService, $memberRepo, $commentRepo, $widgets, $categories) {
     $sidebarWidgets = $widgets->getOrderedWidgets(WidgetRegistry::HOME_ZONE);
 
     $user = $auth->user();
@@ -57,5 +58,6 @@ $router->get('/', function ($request, $response) use ($auth, $postService, $memb
         'top_users' => $memberRepo->getTop(5, 'week'),
         'latest_comments' => $commentRepo->getLatest(5),
         'sidebar_widgets' => $sidebarWidgets,
+        'categories' => $categories,
     ]);
 });

@@ -75,6 +75,10 @@ final class PostController extends BaseController
     public function index(Request $request, Response $response): void
     {
         $filters = ['status' => 'published'];
+        $categoryId = (int) $request->input('category', 0);
+        if ($categoryId > 0) {
+            $filters['category_id'] = $categoryId;
+        }
         $direction = $request->input('direction', 'next');
         $nextCursor = $request->input('next_cursor') ? $this->decodeCursor($request->input('next_cursor')) : null;
         $prevCursor = $request->input('prev_cursor') ? $this->decodeCursor($request->input('prev_cursor')) : null;
@@ -130,6 +134,8 @@ final class PostController extends BaseController
             'nextCursor' => $nextCursorEncoded,
             'prevCursor' => $prevCursorEncoded,
             'sidebar_widgets' => $this->widgets->getOrderedWidgets(WidgetRegistry::POSTS_ZONE),
+            'categories' => $this->categories->findActive(),
+            'active_category' => $categoryId,
         ]);
     }
 
