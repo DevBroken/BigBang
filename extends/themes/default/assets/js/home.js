@@ -11,7 +11,7 @@ $.ready(function () {
                 return;
             }
 
-            let html = '<ul class="widget-list">';
+            let html = `<ul class="widget-list">`;
             data.items.forEach(function (post, i) {
                 html += `
                     <li class="widget-item">
@@ -22,7 +22,7 @@ $.ready(function () {
                         </div>
                     </li>`;
             });
-            html += '</ul>';
+            html += `</ul>`;
             container.html(html);
         });
     });
@@ -37,7 +37,7 @@ $.ready(function () {
                 return;
             }
 
-            let html = '<ul class="widget-list">';
+            let html = `<ul class="widget-list">`;
             data.items.forEach(function (user, i) {
                 html += `
                     <li class="widget-item">
@@ -51,7 +51,7 @@ $.ready(function () {
                         </div>
                     </li>`;
             });
-            html += '</ul>';
+            html += `</ul>`;
             container.html(html);
         });
     });
