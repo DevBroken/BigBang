@@ -7,41 +7,6 @@
             </a>
         </li>
     </ul>
-
-    <ul class="admin-sidebar-group">
-        <li class="admin-sidebar-group-label">Gestión</li>
-        <li>
-            <a href="/admin/users" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/users'} active{/if}">
-                <i class="icon-users" aria-hidden="true"></i>
-                Usuarios
-            </a>
-        </li>
-        <li>
-            <a href="/admin/roles" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/roles'} active{/if}">
-                <i class="icon-shield" aria-hidden="true"></i>
-                Roles
-            </a>
-        </li>
-        <li>
-            <a href="/admin/ranks" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/ranks'} active{/if}">
-                <i class="icon-award" aria-hidden="true"></i>
-                Rangos
-            </a>
-        </li>
-        <li>
-            <a href="/admin/posts" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/posts'} active{/if}">
-                <i class="icon-file-text" aria-hidden="true"></i>
-                Posts
-            </a>
-        </li>
-        <li>
-            <a href="/admin/categories" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/categories'} active{/if}">
-                <i class="icon-folder" aria-hidden="true"></i>
-                Categorías
-            </a>
-        </li>
-    </ul>
-
     <ul class="admin-sidebar-group">
         <li class="admin-sidebar-group-label">Sistema</li>
         <li>
@@ -90,6 +55,39 @@
             <a href="/admin/extensions/create" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/extensions/create'} active{/if}">
                 <i class="icon-plus" aria-hidden="true"></i>
                 Crear extensión
+            </a>
+        </li>
+    </ul>
+    <ul class="admin-sidebar-group">
+        <li class="admin-sidebar-group-label">Gestión</li>
+        <li>
+            <a href="/admin/users" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/users'} active{/if}">
+                <i class="icon-users" aria-hidden="true"></i>
+                Usuarios
+            </a>
+        </li>
+        <li>
+            <a href="/admin/roles" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/roles'} active{/if}">
+                <i class="icon-shield" aria-hidden="true"></i>
+                Roles
+            </a>
+        </li>
+        <li>
+            <a href="/admin/ranks" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/ranks'} active{/if}">
+                <i class="icon-award" aria-hidden="true"></i>
+                Rangos
+            </a>
+        </li>
+        <li>
+            <a href="/admin/posts" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/posts'} active{/if}">
+                <i class="icon-file-text" aria-hidden="true"></i>
+                Posts
+            </a>
+        </li>
+        <li>
+            <a href="/admin/categories" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/categories'} active{/if}">
+                <i class="icon-folder" aria-hidden="true"></i>
+                Categorías
             </a>
         </li>
     </ul>
