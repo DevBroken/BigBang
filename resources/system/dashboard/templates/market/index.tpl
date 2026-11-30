@@ -36,7 +36,9 @@
         <i class="icon-check-circle alert-icon" aria-hidden="true"></i>
         <div class="alert-content">
             <p class="alert-message">
-                {if $updated|default:false}
+                {if $activated|default:false}
+                    El tema <strong>{$installed}</strong> está activo.
+                {elseif $updated|default:false}
                     <strong>{$installed}</strong> se actualizó correctamente.
                 {else}
                     <strong>{$installed}</strong> se instaló correctamente.
@@ -104,7 +106,15 @@
                             </button>
                         </form>
                     {else}
-                        <a href="/admin/plugins" class="btn btn-secondary btn-sm">Ver instalada</a>
+                        {if $item.type|default:'' == 'theme'}
+                            <a href="/admin/temas" class="btn btn-secondary btn-sm">Ver tema</a>
+                        {elseif $item.type|default:'' == 'mod'}
+                            <a href="/admin/mods" class="btn btn-secondary btn-sm">Ver instalada</a>
+                        {elseif $item.type|default:'' == 'page'}
+                            <a href="/admin/pages" class="btn btn-secondary btn-sm">Ver instalada</a>
+                        {else}
+                            <a href="/admin/plugins" class="btn btn-secondary btn-sm">Ver instalada</a>
+                        {/if}
                     {/if}
                 </div>
             </div>

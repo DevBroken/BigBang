@@ -65,6 +65,7 @@ final class MarketController extends BaseController
             'from_cache' => $result['from_cache'],
             'installed' => (string) $request->query('installed', ''),
             'updated' => $request->query('updated') === '1',
+            'activated' => $request->query('activated') === '1',
             'refreshed' => $request->query('refreshed') === '1',
             'error' => (string) $request->query('error', ''),
         ]);
@@ -119,6 +120,9 @@ final class MarketController extends BaseController
         $query = 'installed=' . rawurlencode($slug);
         if ($install['updated']) {
             $query .= '&updated=1';
+        }
+        if ($install['activated']) {
+            $query .= '&activated=1';
         }
 
         $response->redirect('/admin/market?' . $query);

@@ -19,6 +19,7 @@ namespace App\Support\Market;
 use App\Database\Migration;
 use App\Domain\Entities\Extension;
 use App\Repository\ExtensionRepository;
+use App\Repository\ThemeRepository;
 use App\Support\ExtensionScanner;
 use App\Support\Logger;
 use App\Support\PackageExtractor;
@@ -33,12 +34,14 @@ final class MarketInstaller
         'plugin' => ['dir' => 'plugins', 'manifest' => 'plugin.json'],
         'mod' => ['dir' => 'mods', 'manifest' => 'mod.json'],
         'page' => ['dir' => 'pages', 'manifest' => 'page.json'],
+        'theme' => ['dir' => 'themes', 'manifest' => '.theme.json'],
     ];
 
     private CatalogFetcher $fetcher;
     private ExtensionScanner $scanner;
     private PackageExtractor $extractor;
     private ExtensionRepository $extensions;
+    private ?ThemeRepository $themes;
     private ?Logger $logger;
     private string $downloadDir;
 
@@ -48,7 +51,8 @@ final class MarketInstaller
         PackageExtractor $extractor,
         ExtensionRepository $extensions,
         ?Logger $logger = null,
-        ?string $downloadDir = null
+        ?string $downloadDir = null,
+        ?ThemeRepository $themes = null
     ) {
         $this->fetcher = $fetcher;
         $this->scanner = $scanner;
@@ -56,15 +60,16 @@ final class MarketInstaller
         $this->extensions = $extensions;
         $this->logger = $logger;
         $this->downloadDir = $downloadDir ?? BASE_PATH . '/storage/cache/market/downloads';
+        $this->themes = $themes;
     }
 
     /**
      * @param array<string, mixed> $item Entrada validada del catálogo.
-     * @return array{ok: bool, error: string, slug: string, updated: bool}
+     * @return array{ok: bool, error: string, slug: string, updated: bool, activated: bool}
      */
     public function install(array $item): array
     {
-        $result = ['ok' => false, 'error' => '', 'slug' => '', 'updated' => false];
+        $result = ['ok' => false, 'error' => '', 'slug' => '', 'updated' => false, 'activated' => false];
 
         $slug = strtolower(trim((string) ($item['slug'] ?? '')));
         $type = strtolower(trim((string) ($item['type'] ?? '')));
@@ -86,6 +91,13 @@ final class MarketInstaller
 
         $existing = $this->extensions->findBySlug($slug);
         if ($existing !== null && version_compare($existing->version, $version, '>=')) {
+            // Si es un tema instalado, volver a usarlo desde el catálogo lo activa.
+            if ($type === 'theme' && $this->themes !== null && $this->themes->setActiveTheme($slug)) {
+                $result['ok'] = true;
+                $result['activated'] = true;
+                return $result;
+            }
+
             $result['error'] = 'Ya está instalada la versión ' . $existing->version . '.';
             return $result;
         }
@@ -188,7 +200,11 @@ final class MarketInstaller
             }
         }
 
-        $this->logger?->info('Market install completed', ['slug' => $slug, 'version' => $version, 'updated' => $result['updated']]);
+        if ($type === 'theme' && $this->themes !== null && $this->themes->setActiveTheme($slug)) {
+            $result['activated'] = true;
+        }
+
+        $this->logger?->info('Market install completed', ['slug' => $slug, 'version' => $version, 'updated' => $result['updated'], 'activated' => $result['activated']]);
         $result['ok'] = true;
 
         return $result;
