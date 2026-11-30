@@ -4,7 +4,7 @@
  *   {include file="components/alert.tpl" type="error" messages=$errors}
  *   {include file="components/alert.tpl" type="success" message="Guardado correctamente"}
  *}
-<div class="alert alert-{$type|default:'info'}">
+<div class="alert alert-{$type|default:'info'}" role="alert">
     {if $message}
         <p>{$message}</p>
     {/if}

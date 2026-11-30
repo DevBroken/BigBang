@@ -20,19 +20,19 @@
 </p>
 
 {if $error|default:''}
-    <div class="alert alert-error" role="alert">
+    <div class="alert alert-error mb-3" role="alert">
         <i class="icon-alert-circle alert-icon" aria-hidden="true"></i>
         <div class="alert-content"><p class="alert-message">{$error}</p></div>
     </div>
 {/if}
 {if $catalog_error|default:''}
-    <div class="alert alert-warning" role="status">
+    <div class="alert alert-warning mb-3" role="status">
         <i class="icon-alert-triangle alert-icon" aria-hidden="true"></i>
         <div class="alert-content"><p class="alert-message">{$catalog_error}</p></div>
     </div>
 {/if}
 {if $installed|default:''}
-    <div class="alert alert-success" role="status">
+    <div class="alert alert-success mb-3" role="status">
         <i class="icon-check-circle alert-icon" aria-hidden="true"></i>
         <div class="alert-content">
             <p class="alert-message">
@@ -48,7 +48,7 @@
     </div>
 {/if}
 {if $refreshed|default:false}
-    <div class="alert alert-success" role="status">
+    <div class="alert alert-success mb-3" role="status">
         <i class="icon-check-circle alert-icon" aria-hidden="true"></i>
         <div class="alert-content"><p class="alert-message">Catálogo actualizado.</p></div>
     </div>
