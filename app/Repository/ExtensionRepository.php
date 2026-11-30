@@ -103,6 +103,16 @@ final class ExtensionRepository
         );
     }
 
+    public function updateVersion(int $id, string $version): void
+    {
+        $this->db->update(
+            'extensions',
+            ['version' => $version],
+            'id = :id',
+            ['id' => $id]
+        );
+    }
+
     public function delete(int $id): void
     {
         $this->db->delete('extensions', 'id = :id', ['id' => $id]);

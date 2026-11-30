@@ -123,5 +123,8 @@ require __DIR__ . '/mods.php';
 // Plugins
 require __DIR__ . '/plugins.php';
 
+// Catálogo de extensiones (tienda)
+require __DIR__ . '/market.php';
+
 // Creación / empaquetado de extensiones
 require __DIR__ . '/extensions.php';

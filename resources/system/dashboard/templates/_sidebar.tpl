@@ -81,6 +81,12 @@
             </a>
         </li>
         <li>
+            <a href="/admin/market" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/market'} active{/if}">
+                <i class="icon-shopping-bag" aria-hidden="true"></i>
+                Tienda de extensiones
+            </a>
+        </li>
+        <li>
             <a href="/admin/extensions/create" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/extensions/create'} active{/if}">
                 <i class="icon-plus" aria-hidden="true"></i>
                 Crear extensión
