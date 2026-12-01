@@ -90,7 +90,9 @@ final class MarketInstaller
         $result['slug'] = $slug;
 
         $existing = $this->extensions->findBySlug($slug);
-        if ($existing !== null && version_compare($existing->version, $version, '>=')) {
+        $onDisk = $this->isPhysicallyInstalled($type, $slug);
+
+        if ($existing !== null && $onDisk && version_compare($existing->version, $version, '>=')) {
             // Si es un tema instalado, volver a usarlo desde el catálogo lo activa.
             if ($type === 'theme' && $this->themes !== null && $this->themes->setActiveTheme($slug)) {
                 $result['ok'] = true;
@@ -100,6 +102,12 @@ final class MarketInstaller
 
             $result['error'] = 'Ya está instalada la versión ' . $existing->version . '.';
             return $result;
+        }
+
+        if ($existing !== null && !$onDisk) {
+            // Registro huérfano (se borraron los archivos fuera del market):
+            // se reutiliza al reinstalar en vez de bloquear la operación.
+            $this->logger?->warning('Market install: registro huérfano, se reinstalará', ['slug' => $slug]);
         }
 
         if (!is_dir($this->downloadDir) && !@mkdir($this->downloadDir, 0775, true) && !is_dir($this->downloadDir)) {
@@ -208,5 +216,15 @@ final class MarketInstaller
         $result['ok'] = true;
 
         return $result;
+    }
+
+    /**
+     * Un registro en @extensions no implica que los archivos sigan ahí.
+     */
+    private function isPhysicallyInstalled(string $type, string $slug): bool
+    {
+        return is_file(
+            BASE_PATH . '/extends/' . self::TYPES[$type]['dir'] . '/' . $slug . '/' . self::TYPES[$type]['manifest']
+        );
     }
 }

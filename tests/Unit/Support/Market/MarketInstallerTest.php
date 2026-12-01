@@ -94,4 +94,47 @@ final class MarketInstallerTest extends TestCase
         self::assertFalse($result['ok']);
         self::assertStringContainsString('no es válida', $result['error']);
     }
+
+    public function testRegistroHuerfanoNoBloqueaLaReinstalacion(): void
+    {
+        $slug = 'tema-huerfano-' . bin2hex(random_bytes(4));
+        $db = $this->createMock(DatabaseInterface::class);
+        $db->method('fetch')->willReturn([
+            'id' => 7,
+            'ext_type' => 'theme',
+            'slug' => $slug,
+            'name' => 'Tema huérfano',
+            'description' => '',
+            'version' => '1.0.0',
+            'author' => '',
+            'status' => 'installed',
+            'installed_at' => '',
+            'updated_at' => '',
+            'config' => '',
+        ]);
+        $repository = new ExtensionRepository($db);
+
+        $installer = new MarketInstaller(
+            new FakeDownloadFetcher(),
+            new ExtensionScanner(),
+            new PackageExtractor(null),
+            $repository,
+            null,
+            $this->downloadDir
+        );
+
+        $result = $installer->install([
+            'slug' => $slug,
+            'type' => 'theme',
+            'version' => '1.0.0',
+            'name' => 'Tema huérfano',
+            'zip' => 'https://raw.githubusercontent.com/DevBroken/bigbang-extends/main/themes/huerfano.zip',
+            'sha256' => str_repeat('a', 64),
+        ]);
+
+        // El ZIP falso no coincide con el hash, pero ya no debe decir "ya instalada".
+        self::assertFalse($result['ok']);
+        self::assertStringNotContainsString('Ya está instalada', $result['error']);
+        self::assertStringContainsString('hash', $result['error']);
+    }
 }

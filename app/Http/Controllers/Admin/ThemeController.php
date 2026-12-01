@@ -21,6 +21,7 @@ use App\Core\ThemeLoader;
 use App\Http\BaseController;
 use App\Http\Request;
 use App\Http\Response;
+use App\Repository\ExtensionRepository;
 use App\Repository\ThemeRepository;
 use App\Support\Csrf;
 use App\Support\ErrorHandler;
@@ -32,6 +33,7 @@ final class ThemeController extends BaseController
 {
     private ThemeRepository $themes;
     private ThemeLoader $loader;
+    private ExtensionRepository $extensions;
     private Csrf $csrf;
     private ErrorHandler $errorHandler;
     private ?Logger $logger;
@@ -40,6 +42,7 @@ final class ThemeController extends BaseController
         AuthService $auth,
         ThemeRepository $themes,
         ThemeLoader $loader,
+        ExtensionRepository $extensions,
         Csrf $csrf,
         ErrorHandler $errorHandler,
         ?Logger $logger = null
@@ -47,6 +50,7 @@ final class ThemeController extends BaseController
         parent::__construct($auth);
         $this->themes = $themes;
         $this->loader = $loader;
+        $this->extensions = $extensions;
         $this->csrf = $csrf;
         $this->errorHandler = $errorHandler;
         $this->logger = $logger;
@@ -138,6 +142,13 @@ final class ThemeController extends BaseController
 
         if (is_dir($themesPath . '/' . $themePath)) {
             $this->deleteThemeDirectory($themesPath . '/' . $themePath);
+        }
+
+        // Los temas instalados desde el market también tienen registro en @extensions.
+        $registered = $this->extensions->findBySlug($theme);
+        if ($registered !== null) {
+            $this->extensions->deleteHooks($registered->id);
+            $this->extensions->delete($registered->id);
         }
 
         $response->redirect('/admin/temas');
