@@ -35,7 +35,7 @@ final class ExtensionCatalog
         'plugin' => 'plugin.json',
         'mod' => 'mod.json',
         'page' => 'page.json',
-        'theme' => 'theme.json',
+        'theme' => '.theme.json',
     ];
 
     /** @var array<string, string> */
@@ -218,12 +218,21 @@ final class ExtensionCatalog
             $seen[$slug] = true;
             $requires = is_array($raw['requires'] ?? null) ? $raw['requires'] : [];
 
+            $screenshot = trim((string) ($raw['screenshot'] ?? ''));
+            if ($screenshot !== ''
+                && !CatalogFetcher::isAllowedUrl($screenshot)
+                && !str_starts_with($screenshot, '/assets/')
+            ) {
+                $screenshot = '';
+            }
+
             $items[] = [
                 'slug' => $slug,
                 'name' => $name,
                 'type' => $type,
                 'version' => $version,
                 'summary' => trim((string) ($raw['summary'] ?? '')),
+                'screenshot' => $screenshot,
                 'requires' => [
                     'bigbang' => trim((string) ($requires['bigbang'] ?? '')),
                     'php' => trim((string) ($requires['php'] ?? '')),

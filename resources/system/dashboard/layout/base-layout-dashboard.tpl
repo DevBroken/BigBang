@@ -8,7 +8,7 @@
 <meta name="csrf-token" content="{$csrf_token|default:''|escape:'html'}">
 {assets favicons=["favicon.ico","favicon.png"]}
 {* Stack consolidado: fonts → tokens (system) → components → admin-specific (layout + dashboard) *}
-{styles files=["fonts.css","lucide.css","system.css","dev.plugins.css","layout.css","dashboard.css","{$currentPage}.css"]}
+{styles files=["fonts.css","lucide.css","system.css","dev.plugins.css","layout.css","dashboard.css","{$currentPage|replace:'admin/':''}.css"]}
 {components files=["buttons.css","forms.css","card.css","alert.css","avatar.css"]}
 <!-- Pagina actual: {$currentPage} ($currentPage) -->
 </head>

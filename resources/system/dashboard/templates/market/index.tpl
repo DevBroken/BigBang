@@ -1,7 +1,7 @@
 {extends file="base-layout-dashboard.tpl"}
 
 {block name=content}
-<div class="admin-header">
+<div class="admin-header d-flex d-flex-between d-flex-align-center flex-wrap gap-2">
     <h1>Tienda de extensiones</h1>
     <form method="POST" action="/admin/market/refresh">
         <input type="hidden" name="_token" value="{$csrf}">
@@ -61,25 +61,36 @@
         </div>
     </div>
 {else}
-    <div class="admin-grid">
+    <div class="market">
         {foreach $items as $item}
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-flex d-flex-between d-flex-align-center mb-2">
-                        <h3 class="card-title mb-0">{$item.name}</h3>
-                        <span class="badge badge-secondary">{$item.type}</span>
+            <div class="market-item">
+                <div class="market-image{if !$item.screenshot|default:''} market-image--fallback{/if}">
+                    {if $item.screenshot|default:''}
+                        <img src="{$item.screenshot|escape:'url'}" alt="{$item.name|escape:'html'}" loading="lazy">
+                    {else}
+                        <picture>
+                            <source srcset="/assets/images/brand/Logo-200.webp" type="image/webp">
+                            <img src="/assets/images/brand/Logo-200.png" alt="{$item.name|escape:'html'}" loading="lazy">
+                        </picture>
+                    {/if}
+                    <span class="badge badge-secondary">{$item.type}</span>
+                </div>
+                <div class="market-body">
+                    <div class="market-meta">
+                        <span class="market-version">v{$item.version}</span>
+                        {if $item.requires.bigbang|default:''}
+                            <span class="market-requires">BigBang {$item.requires.bigbang}+</span>
+                        {/if}
+                        {if $item.requires.php|default:''}
+                            <span class="market-requires">PHP {$item.requires.php}+</span>
+                        {/if}
                     </div>
-                    <p class="text-sm text-secondary mb-2">{$item.summary}</p>
-                    <p class="text-xs text-secondary mb-2">
-                        v{$item.version}
-                        {if $item.requires.bigbang|default:''} · BigBang {$item.requires.bigbang}{/if}
-                        {if $item.requires.php|default:''} · PHP {$item.requires.php}{/if}
-                    </p>
-                    {if $item.changelog|default:''}
-                        <p class="text-xs text-secondary mb-2">{$item.changelog}</p>
+                    <h3 class="market-title">{$item.name}</h3>
+                    {if $item.summary|default:''}
+                        <p class="market-summary">{$item.summary}</p>
                     {/if}
                     {if $item.installed|default:false}
-                        <p class="text-sm mb-2">
+                        <p class="market-installed">
                             <i class="icon-check-circle" aria-hidden="true"></i>
                             Instalada {if $item.installed_version|default:''}(v{$item.installed_version}){/if}
                             {if $item.update_available|default:false}
@@ -87,8 +98,19 @@
                             {/if}
                         </p>
                     {/if}
-                </div>
-                <div class="card-footer">
+                    <div class="market-actions">
+                    <button type="button" class="btn btn-ghost btn-sm market-info-btn"
+                            data-slug="{$item.slug}"
+                            data-name="{$item.name|escape:'html'}"
+                            data-version="{$item.version}"
+                            data-requires-bigbang="{$item.requires.bigbang|default:''}"
+                            data-summary="{$item.summary|escape:'html'}"
+                            data-changelog="{$item.changelog|escape:'html'}"
+                            data-requires-php="{$item.requires.php|default:''}"
+                            data-type="{$item.type}"
+                            aria-label="Ver detalles de {$item.name|escape:'html'}">
+                        <i class="icon-info" aria-hidden="true"></i>
+                    </button>
                     {if $item.update_available|default:false}
                         <form method="POST" action="/admin/market/install">
                             <input type="hidden" name="_token" value="{$csrf}">
@@ -107,7 +129,7 @@
                         </form>
                     {else}
                         {if $item.type|default:'' == 'theme'}
-                            <a href="/admin/temas" class="btn btn-secondary btn-sm">Ver tema</a>
+                            <a href="/admin/temas" class="btn btn-secondary btn-sm">Ver instalada</a>
                         {elseif $item.type|default:'' == 'mod'}
                             <a href="/admin/mods" class="btn btn-secondary btn-sm">Ver instalada</a>
                         {elseif $item.type|default:'' == 'page'}
@@ -116,6 +138,7 @@
                             <a href="/admin/plugins" class="btn btn-secondary btn-sm">Ver instalada</a>
                         {/if}
                     {/if}
+                    </div>
                 </div>
             </div>
         {/foreach}
