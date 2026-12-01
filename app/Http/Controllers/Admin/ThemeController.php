@@ -100,7 +100,7 @@ final class ThemeController extends BaseController
 
         $this->render($response, 'temas/details', [
             'title' => 'Detalles del Tema: ' . ($themeData['name'] ?? $theme),
-            'currentPage' => 'admin/theme',
+            'currentPage' => 'admin/temas',
             'theme' => $themeData,
             'folder' => $theme,
             'active_theme' => $activeTheme,
@@ -167,7 +167,7 @@ final class ThemeController extends BaseController
 
         $this->render($response, 'temas/index', [
             'title' => 'Temas',
-            'currentPage' => 'admin/theme',
+            'currentPage' => 'admin/temas',
             'themes' => $themesData,
             'active_theme' => $activeTheme,
             'csrf' => $this->csrf->generate(),
@@ -180,7 +180,7 @@ final class ThemeController extends BaseController
 
         $this->render($response, 'temas/new', [
             'title' => 'Subir Nuevo Tema',
-            'currentPage' => 'admin/theme',
+            'currentPage' => 'admin/temas',
             'csrf' => $this->csrf->generate(),
             'github_options' => ThemeWhitelist::options($themesConfig),
         ]);

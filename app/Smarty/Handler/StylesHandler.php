@@ -33,6 +33,7 @@ class StylesHandler extends Base
         $systemPath = $this->getSystemPath();
         $dashboardPath = $this->getDashboardPath();
         $baseUrl = $this->getBaseUrl();
+        $allowTheme = !$this->isAdminPage($pageSlug);
 
         $output = '';
         $styles = $this->resolveFiles($params, 'files', 'file');
@@ -42,7 +43,7 @@ class StylesHandler extends Base
 
             $path = $this->resolveDashboardPath($relativePath, $dashboardPath)
                 ?? $this->resolvePagePath($relativePath, $pageSlug)
-                ?? $this->resolveAssetPath($relativePath, $themePath, $systemPath, $activeTheme, $parentTheme);
+                ?? $this->resolveAssetPath($relativePath, $themePath, $systemPath, $activeTheme, $parentTheme, '', $allowTheme);
             if ($path !== null) {
                 $path .= isset($params['cache']) ? '?c_' . time() : '';
                 $output .= '<link rel="stylesheet" href="' . $baseUrl . $path . '">' . "\n";

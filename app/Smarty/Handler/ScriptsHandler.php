@@ -33,6 +33,7 @@ class ScriptsHandler extends Base
         $systemPath = $this->getSystemPath();
         $dashboardPath = $this->getDashboardPath();
         $baseUrl = $this->getBaseUrl();
+        $allowTheme = !$this->isAdminPage($pageSlug);
 
         $module = isset($params['module']) ? ' type="module"' : '';
         $defer = isset($params['defer']) ? ' defer' : '';
@@ -45,7 +46,7 @@ class ScriptsHandler extends Base
 
             $path = $this->resolveDashboardPath($relativePath, $dashboardPath)
                 ?? $this->resolvePagePath($relativePath, $pageSlug)
-                ?? $this->resolveAssetPath($relativePath, $themePath, $systemPath, $activeTheme, $parentTheme);
+                ?? $this->resolveAssetPath($relativePath, $themePath, $systemPath, $activeTheme, $parentTheme, '', $allowTheme);
 
             if ($path !== null) {
                 $path .= isset($params['cache']) ? '?c_' . time() : '';

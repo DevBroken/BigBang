@@ -26,6 +26,7 @@ class ComponentsHandler extends Base
     public function handle($params, Template $template): string
     {
         $vars = $template->getTemplateVars();
+        $pageSlug = (string) ($vars['currentPage'] ?? '');
         $activeTheme = $vars['active_theme'] ?? 'default';
         $parentTheme = $this->parentThemeFromVars($vars);
         $themePath = $this->getThemePath($activeTheme);
@@ -38,7 +39,7 @@ class ComponentsHandler extends Base
         foreach ($components as $component) {
             $relativePath = ltrim('css/components/' . $component, '/');
 
-            $path = $this->resolveAssetPath($relativePath, $themePath, $systemPath, $activeTheme, $parentTheme);
+            $path = $this->resolveAssetPath($relativePath, $themePath, $systemPath, $activeTheme, $parentTheme, '', !$this->isAdminPage($pageSlug));
 
             if ($path !== null) {
                 $output .= '<link rel="stylesheet" href="' . $baseUrl . $path . '">' . "\n";

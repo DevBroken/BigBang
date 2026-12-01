@@ -36,16 +36,28 @@ trait AssetHelper
         string $systemPath,
         string $activeTheme,
         ?string $parentTheme = null,
-        string $subdir = ''
+        string $subdir = '',
+        bool $allowTheme = true
     ): ?string {
-        $fromTheme = $this->resolveThemeAsset($relativePath, $activeTheme, $parentTheme, $subdir);
-        if ($fromTheme !== null) {
-            return $fromTheme;
+        if ($allowTheme) {
+            $fromTheme = $this->resolveThemeAsset($relativePath, $activeTheme, $parentTheme, $subdir);
+            if ($fromTheme !== null) {
+                return $fromTheme;
+            }
         }
         if (file_exists($systemPath . '/' . $relativePath)) {
             return '/assets/' . $relativePath;
         }
         return null;
+    }
+
+    /**
+     * El panel de administración usa siempre sus propios tokens e iconos:
+     * un CSS del tema público (p. ej. theme.css) rompería el dashboard.
+     */
+    private function isAdminPage(string $pageSlug): bool
+    {
+        return str_starts_with($pageSlug, 'admin/');
     }
 
     /**
