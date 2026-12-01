@@ -43,6 +43,7 @@ Thumbs.db
 /storage/verificacion.hmac
 /storage/backups/*
 /storage/cache/*
+/storage/catalog.json
 /storage/downloads/*
 /storage/logs/*
 /storage/sessions/*
