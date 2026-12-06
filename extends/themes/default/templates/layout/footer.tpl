@@ -31,6 +31,8 @@
                         <li><a href="/terms">Términos de Uso</a></li>
                         <li><a href="/privacy">Política de Privacidad</a></li>
                         <li><a href="/cookies">Política de Cookies</a></li>
+                        {* Las páginas instalables aportan sus enlaces desde el hook footer_links *}
+                        {do_action hook='footer_links'}
                     </ul>
                 </div>
             </div>
