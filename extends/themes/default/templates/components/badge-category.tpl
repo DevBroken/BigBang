@@ -1,1 +1,2 @@
-<span class="badge" style="color:{$color};background:color-mix(in srgb, {$color} 20%, black);">{$text}</span>
+{* El color de categoría tiñe el fondo sobre la superficie del tema; el texto usa --color-badge-text (AA). *}
+<span class="badge" style="background:color-mix(in srgb, {$color} 20%, var(--color-surface));">{$text}</span>

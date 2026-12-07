@@ -2,7 +2,7 @@
 <div class="card widget">
     <div class="card-header widget-header">
         <h3 class="card-title"><i class="icon-flame" aria-hidden="true"></i> Top Posts</h3>
-        <select class="form-select form-select-sm wmax-fit-content" data-widget="top-posts">
+        <select class="form-select form-select-sm wmax-fit-content" data-widget="top-posts" aria-label="Filtrar posts por tiempo">
             <option value="day">Hoy</option>
             <option value="week">Semana</option>
             <option value="month">Mes</option>

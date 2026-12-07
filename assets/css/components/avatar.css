@@ -77,13 +77,10 @@
     margin-left: 0;
 }
 
-/* Fallback icon */
+/* Fallback icon — usa el tamaño de la clase .avatar-* que lo acompaña
+   (p. ej. .avatar-2xl = 120px). No forzar 100% aquí: colapsaba el círculo
+   al tamaño de la letra cuando el contenedor no tenía ancho definido. */
 .avatar-fallback {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
     background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
     color: white;
     font-weight: 600;

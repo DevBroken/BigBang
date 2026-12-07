@@ -25,12 +25,11 @@
 {block name=json_ld}{/block}
 {block name=head_extra}{/block}
 {if $google_analytics_id|default:''}
-{literal}<script async src="https://www.googletagmanager.com/gtag/js?id={/literal}{$google_analytics_id}{literal}"></script>
+{literal}<script async src="https://www.googletagmanager.com/gtm.js?id={/literal}{$google_analytics_id}{literal}"></script>
 <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', '{/literal}{$google_analytics_id}{literal}');
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
 </script>{/literal}
 {/if}
 {foreach from=$verification_tags item=verification_tag}

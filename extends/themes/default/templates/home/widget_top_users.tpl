@@ -2,7 +2,7 @@
 <div class="card widget">
     <div class="card-header widget-header">
         <h3 class="card-title"><i class="icon-crown" aria-hidden="true"></i> Top Usuarios</h3>
-        <select class="form-select form-select-sm wmax-fit-content" data-widget="top-users">
+        <select class="form-select form-select-sm wmax-fit-content" data-widget="top-users" aria-label="Filtrar usuarios por tiempo">
             <option value="week">Semana</option>
             <option value="month">Mes</option>
             <option value="all">Siempre</option>
