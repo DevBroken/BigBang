@@ -10,5 +10,9 @@
 {assets favicons=["favicon.ico","favicon.png"]}
 {styles files=["fonts.css","system.css","dev.plugins.css","{$currentPage}.css"]}
 {components files=["avatar.css","buttons.css","forms.css","card.css","alert.css","navbar.css"]}
-{scripts files=["dev.bundle.js","plugins/modal.js","plugins/notifications-live.js","{$currentPage}.js"] defer=true module=true}
+{scripts files=["dev.bundle.js","plugins/modal.js","{$currentPage}.js"] defer=true module=true}
+{* /api/notifications/latest requiere sesión: no cargar el polling para invitados. *}
+{if !empty($user)}
+{scripts files=["plugins/notifications-live.js"] defer=true module=true}
+{/if}
 {/block}

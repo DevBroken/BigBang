@@ -388,12 +388,19 @@ final class View
             $this->smarty->assign('verification_tags', []);
         }
 
-        // CSRF token global para scripts (meta[name="csrf-token"]). Es el mismo
-        // token por sesión que validan los formularios; no se regenera acá.
+        // CSRF token global para scripts (meta[name="csrf-token"]) y para los
+        // formularios de los componentes del layout (navbar, comentarios, etc.).
+        // Es el mismo token por sesión que validan los controladores; no se
+        // regenera acá. Antes solo existía $csrf_token, por lo que el form de
+        // logout del navbar enviaba un token vacío en las páginas cuyo
+        // controlador no pasaba 'csrf' explícitamente (p. ej. el home).
         try {
-            $this->smarty->assign('csrf_token', $this->container->get(\App\Support\Csrf::class)->generate());
+            $token = $this->container->get(\App\Support\Csrf::class)->generate();
+            $this->smarty->assign('csrf_token', $token);
+            $this->smarty->assign('csrf', $token);
         } catch (\Exception $e) {
             $this->smarty->assign('csrf_token', '');
+            $this->smarty->assign('csrf', '');
         }
 
         $this->refreshAuthState();

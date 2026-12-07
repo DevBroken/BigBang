@@ -53,24 +53,28 @@ function csrfToken() {
 /** GET con dev.bundle, resuelto como Promise para poder await. */
 function getJson(url) {
     return new Promise(function (resolve) {
-        $.ajax({
+        const xhr = $.ajax({
             url: url,
             method: 'GET',
             success: function (data) { resolve(data || null); },
             error: function () { resolve(null); },
         });
+        // $.ajax rechaza su promise interna en respuestas no-2xx. El error ya
+        // se maneja arriba; evitar un "Uncaught (in promise)" en la consola.
+        if (xhr && typeof xhr.catch === 'function') xhr.catch(function () {});
     });
 }
 
 function postForm(url, data) {
     return new Promise(function (resolve) {
-        $.ajax({
+        const xhr = $.ajax({
             url: url,
             method: 'POST',
             data: $.form(data),
             success: function (res) { resolve(res || null); },
             error: function () { resolve(null); },
         });
+        if (xhr && typeof xhr.catch === 'function') xhr.catch(function () {});
     });
 }
 

@@ -92,6 +92,7 @@ bin/console serve
 - `bin/setup` - Verificación del entorno (PHP, extensiones, autoload, permisos)
 - `bin/migrate` - Alias para migraciones
 - `bin/key-generate` - Generar clave de aplicación (con `--install` actualiza `.env`)
+- `php tools/sync-lucide-icons.php` - Copia a `assets/css/lucide.css` los iconos referenciados en el proyecto que faltan, extrayéndolos de `lucide-all.css` (`--check` solo informa, `--rebuild` regenera el subconjunto)
 
 ### Instalación (Composer)
 - `composer install:dev` - Instalación con dependencias de desarrollo (PHPUnit y PHPStan)

@@ -21,7 +21,12 @@
 {preload fonts=["Inter.woff","Inter.woff2","lucide.woff","lucide.woff2"]}
 {literal}<script>try{var t=localStorage.getItem('bigbang-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>{/literal}
 {styles files=["theme.css","fonts.css","lucide.css","dev.plugins.css","{$currentPage|default:'home'}.css"] cache=true}
-{scripts files=["plugins/modal.js","plugins/notifications-live.js","theme.js","{$currentPage|default:'home'}.js"] defer=true module=true cache=true}
+{scripts files=["plugins/modal.js","theme.js","{$currentPage|default:'home'}.js"] defer=true module=true cache=true}
+{* Las notificaciones en vivo consultan /api/notifications/latest, que exige sesión.
+   Solo se cargan para usuarios autenticados; así un invitado no genera un 401. *}
+{if !empty($user)}
+{scripts files=["plugins/notifications-live.js"] defer=true module=true cache=true}
+{/if}
 {block name=json_ld}{/block}
 {block name=head_extra}{/block}
 {if $google_analytics_id|default:''}
