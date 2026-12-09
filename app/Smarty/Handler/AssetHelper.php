@@ -132,6 +132,20 @@ trait AssetHelper
         return null;
     }
 
+    /**
+     * Cache-buster para desarrollo: cambia en cada request y evita ver CSS/JS
+     * viejo mientras se edita. En producción no se agrega nada para que el
+     * caché immutable del .htaccess funcione de verdad.
+     */
+    private function cacheBuster(): string
+    {
+        if (($_ENV['APP_ENV'] ?? 'production') !== 'development') {
+            return '';
+        }
+
+        return '?c_' . time();
+    }
+
     private function getBaseUrl(): string
     {
         // Root-absolute relative URLs keep assets same-origin (avoid CORS

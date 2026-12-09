@@ -100,7 +100,7 @@ function scanUsedIcons(): array
 
 function baseRule(): string
 {
-    return "[class^=\"icon-\"], [class*=\" icon-\"] {font-family: 'lucide' !important;font-size:inherit;font-style:normal;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;}\n";
+    return "[class^=\"icon-\"], [class*=\" icon-\"] {font-family: 'lucide' !important;font-size:inherit;font-style:normal;-webkit-font-smoothing: antialiased;-moz-osx-font-smoothing: grayscale;}";
 }
 
 $args = array_slice($argv, 1);
@@ -135,9 +135,9 @@ if ($needed === []) {
 } else {
     echo count($needed) . " icono(s) por agregar: " . implode(', ', $needed) . "\n";
     if (!$check) {
-        $output = $rebuild ? baseRule() : rtrim($currentCss) . "\n";
+        $output = $rebuild ? baseRule() : rtrim($currentCss);
         foreach ($needed as $icon) {
-            $output .= $allRules[$icon] . "\n";
+            $output .= $allRules[$icon];
         }
         if (file_put_contents(SUBSET_CSS, $output) === false) {
             fwrite(STDERR, "No se puede escribir " . SUBSET_CSS . "\n");

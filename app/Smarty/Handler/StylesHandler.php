@@ -45,7 +45,9 @@ class StylesHandler extends Base
                 ?? $this->resolvePagePath($relativePath, $pageSlug)
                 ?? $this->resolveAssetPath($relativePath, $themePath, $systemPath, $activeTheme, $parentTheme, '', $allowTheme);
             if ($path !== null) {
-                $path .= isset($params['cache']) ? '?c_' . time() : '';
+                if (isset($params['cache'])) {
+                    $path .= $this->cacheBuster();
+                }
                 $output .= '<link rel="stylesheet" href="' . $baseUrl . $path . '">' . "\n";
             }
         }
