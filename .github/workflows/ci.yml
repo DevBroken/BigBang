@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [ dev, main, master ]
+  pull_request:
+    branches: [ dev, main, master ]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: bigbang_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -uroot -proot"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.3
+          extensions: mbstring, pdo_mysql, zip, gd, curl, openssl
+          tools: composer:v2
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare environment for tests
+        run: |
+          cp .env.example .env
+          php -r "
+            $env = file_get_contents('.env');
+            $replacements = [
+              '@APP_URL' => 'http://localhost',
+              '@APP_KEY' => bin2hex(random_bytes(32)),
+              '@DRIVER' => 'mysqli',
+              '@HOST' => '127.0.0.1',
+              '@PORT' => '3306',
+              '@DATABASE' => 'bigbang_test',
+              '@USERNAME' => 'root',
+              '@PASSWORD' => 'root',
+              '@CHARSET' => 'utf8mb4',
+              '@TABLE_PREFIX' => 'bb_',
+            ];
+            file_put_contents('.env', str_replace(array_keys($replacements), array_values($replacements), $env));
+          "
+
+      - name: Run Composer security audit
+        run: composer audit
+
+      - name: Run PHPStan static analysis
+        run: composer analyse --no-progress
+
+      - name: Run PHPUnit tests
+        run: composer test
