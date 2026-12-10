@@ -1,8 +1,14 @@
 {extends file="layout/base-layout.tpl"}
 
+{* Formulario único para crear y editar posts.
+   Si $post existe es edición; si no, es creación. *}
+{assign var='isEdit' value=isset($post)}
+{assign var='formAction' value=$isEdit ? "/posts/{$post->id}" : "/posts"}
+{assign var='cancelUrl' value=$isEdit ? "/posts/{$post->slug}" : "/posts"}
+
 {block name=content}
 <div class="container container-md">
-    <h1 class="mb-4">Crear Post</h1>
+    <h1 class="mb-4">{$isEdit ? 'Editar Post' : 'Crear Post'}</h1>
 
     {if isset($errors) && count($errors) > 0}
         <div class="alert alert-error mb-3">
@@ -12,8 +18,11 @@
         </div>
     {/if}
 
-    <form method="POST" action="/posts" enctype="multipart/form-data">
+    <form method="POST" action="{$formAction}" enctype="multipart/form-data">
         <input type="hidden" name="_token" value="{$csrf}">
+        {if $isEdit}
+            <input type="hidden" name="_method" value="PUT">
+        {/if}
 
         <div class="card">
             <div class="card-body">
@@ -24,7 +33,7 @@
                         id="title"
                         name="title"
                         class="form-control"
-                        value="{$old.title|default:''}"
+                        value="{$old.title|default:$post->title|default:''}"
                         required
                         minlength="5"
                         maxlength="255"
@@ -33,17 +42,26 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="category_id" class="form-label form-label-required">Categoría</label>
-                    <select id="category_id" name="category_id" class="form-select" required>
-                        <option value="">Selecciona una categoría</option>
+                    <label for="category_id" class="form-label {if !$isEdit}form-label-required{/if}">Categoría</label>
+                    <select id="category_id" name="category_id" class="form-select" {if !$isEdit}required{/if}>
+                        <option value="">{$isEdit ? 'Sin categoría' : 'Selecciona una categoría'}</option>
                         {foreach $categories|default:[] as $category}
-                            <option value="{$category.id}" {if ($old.category_id|default:'') == $category.id}selected{/if}>{$category.name}</option>
+                            <option value="{$category.id}" {if (($old.category_id|default:$post->categoryId|default:'') == $category.id)}selected{/if}>{$category.name}</option>
                         {/foreach}
                     </select>
                 </div>
 
+                {if $isEdit && $post->cover}
+                    <div class="form-group">
+                        <label class="form-label">Portada actual</label>
+                        <div>
+                            <img src="{$post->cover}" alt="Portada" style="max-width:100%;border-radius:8px;">
+                        </div>
+                    </div>
+                {/if}
+
                 <div class="form-group">
-                    <label for="cover" class="form-label">Portada</label>
+                    <label for="cover" class="form-label">{$isEdit ? 'Nueva portada' : 'Portada'}</label>
                     <input
                         type="file"
                         id="cover"
@@ -74,7 +92,7 @@
                         class="form-textarea"
                         rows="2"
                         maxlength="500"
-                    >{$old.excerpt|default:''}</textarea>
+                    >{$old.excerpt|default:$post->excerpt|default:''}</textarea>
                     <span class="form-help">Breve descripción del post (opcional).</span>
                 </div>
 
@@ -87,7 +105,7 @@
                         rows="10"
                         required
                         minlength="10"
-                    >{$old.body|default:''}</textarea>
+                    >{$old.body|default:$post->body|default:''}</textarea>
                 </div>
 
                 <div class="form-group">
@@ -97,7 +115,7 @@
                         id="tags"
                         name="tags"
                         class="form-control"
-                        value="{$old.tags|default:''}"
+                        value="{$old.tags|default:$post->tags|default:''}"
                         placeholder="tag1, tag2, tag3"
                     >
                     <span class="form-help">Separa los tags con comas.</span>
@@ -106,16 +124,19 @@
                 <div class="form-group">
                     <label for="status" class="form-label">Estado</label>
                     <select id="status" name="status" class="form-select">
-                        <option value="draft" {if ($old.status|default:'draft') == 'draft'}selected{/if}>Borrador</option>
-                        <option value="published" {if ($old.status|default:'') == 'published'}selected{/if}>Publicado</option>
+                        <option value="draft" {if ($old.status|default:$post->status|default:'draft') == 'draft'}selected{/if}>Borrador</option>
+                        <option value="published" {if ($old.status|default:$post->status|default:'') == 'published'}selected{/if}>Publicado</option>
+                        {if $isEdit}
+                            <option value="hidden" {if ($old.status|default:$post->status|default:'') == 'hidden'}selected{/if}>Oculto</option>
+                        {/if}
                     </select>
                 </div>
             </div>
 
             <div class="card-footer">
                 <div class="form-actions">
-                    <a href="/posts" class="btn btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-primary">Guardar Post</button>
+                    <a href="{$cancelUrl}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">{$isEdit ? 'Actualizar Post' : 'Guardar Post'}</button>
                 </div>
             </div>
         </div>
@@ -123,14 +144,7 @@
 </div>
 
 <link rel="stylesheet" href="{$site_url}assets/vendor/easymde/easymde.min.css">
+<link rel="stylesheet" href="{$site_url}assets/vendor/easymde/custom.css">
 <script src="{$site_url}assets/vendor/easymde/easymde.min.js"></script>
-<script>
-    document.querySelectorAll('.easymde').forEach(function (textarea) {
-        new EasyMDE({
-            element: textarea,
-            spellChecker: false,
-            placeholder: "Escribí tu publicación en Markdown..."
-        });
-    });
-</script>
+<script src="{$site_url}assets/vendor/easymde/easymde.js"></script>
 {/block}

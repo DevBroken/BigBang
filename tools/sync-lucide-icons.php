@@ -89,6 +89,10 @@ function scanUsedIcons(): array
         }
         preg_match_all('/icon-([a-z0-9-]+)/', $contents, $matches);
         foreach ($matches[1] as $icon) {
+            // Prefijos dinámicos como 'icon-user-' . $suffix no son iconos.
+            if (str_ends_with($icon, '-')) {
+                continue;
+            }
             $used[$icon] = true;
         }
     }

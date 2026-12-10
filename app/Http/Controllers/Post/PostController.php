@@ -210,7 +210,7 @@ final class PostController extends BaseController
             return;
         }
 
-        $this->render($response, 'posts/create', [
+        $this->render($response, 'posts/form', [
             'title' => 'Crear Post',
             'currentPage' => 'posts',
             'csrf' => $this->csrf->generate(),
@@ -230,7 +230,7 @@ final class PostController extends BaseController
 
         $token = $request->input('_token', '');
         if (!$this->csrf->validate($token)) {
-            $this->render($response, 'posts/create', [
+            $this->render($response, 'posts/form', [
                 'title' => 'Crear Post',
                 'currentPage' => 'posts',
                 'errors' => ['Token CSRF inválido'],
@@ -244,7 +244,7 @@ final class PostController extends BaseController
         $cover = $this->handleCoverUpload($request, $this->auth->userId(), $errors);
 
         if (!empty($errors)) {
-            $this->render($response, 'posts/create', [
+            $this->render($response, 'posts/form', [
                 'title' => 'Crear Post',
                 'currentPage' => 'posts',
                 'errors' => $errors,
@@ -265,7 +265,7 @@ final class PostController extends BaseController
         ], $this->auth->userId());
 
         if (!$result['success']) {
-            $this->render($response, 'posts/create', [
+            $this->render($response, 'posts/form', [
                 'title' => 'Crear Post',
                 'currentPage' => 'posts',
                 'errors' => $result['errors'],
@@ -662,7 +662,7 @@ final class PostController extends BaseController
             return;
         }
 
-        $this->render($response, 'posts/edit', [
+        $this->render($response, 'posts/form', [
             'title' => 'Editar Post',
             'currentPage' => 'posts/' . $id . '/edit',
             'post' => $post,
@@ -685,7 +685,7 @@ final class PostController extends BaseController
 
         $token = $request->input('_token', '');
         if (!$this->csrf->validate($token)) {
-            $this->render($response, 'posts/edit', [
+            $this->render($response, 'posts/form', [
                 'title' => 'Editar Post',
                 'currentPage' => 'posts/' . $id . '/edit',
                 'post' => $this->postService->getById($id),
@@ -700,7 +700,7 @@ final class PostController extends BaseController
         $cover = $this->handleCoverUpload($request, $this->auth->userId(), $errors, true);
 
         if (!empty($errors)) {
-            $this->render($response, 'posts/edit', [
+            $this->render($response, 'posts/form', [
                 'title' => 'Editar Post',
                 'currentPage' => 'posts/' . $id . '/edit',
                 'post' => $this->postService->getById($id),
@@ -729,7 +729,7 @@ final class PostController extends BaseController
         $result = $this->postService->update($id, $data, $this->auth->userId());
 
         if (!$result['success']) {
-            $this->render($response, 'posts/edit', [
+            $this->render($response, 'posts/form', [
                 'title' => 'Editar Post',
                 'currentPage' => 'posts/' . $id . '/edit',
                 'post' => $this->postService->getById($id),

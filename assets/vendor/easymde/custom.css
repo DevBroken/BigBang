@@ -1,0 +1,94 @@
+/* ============================================================
+   EasyMDE - tema oscuro BigBang
+   Sobrescribe easymde.min.css (sin Font Awesome)
+============================================================ */
+
+/* --- Toolbar --- */
+.EasyMDEContainer .editor-toolbar {
+  background: #1f2937 !important;
+  border: 1px solid #374151 !important;
+  border-bottom: none !important;
+  border-radius: 8px 8px 0 0 !important;
+  opacity: 1 !important;
+}
+
+.EasyMDEContainer .editor-toolbar button {
+  color: #9ca3af !important;
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+}
+
+.EasyMDEContainer .editor-toolbar button.active,
+.EasyMDEContainer .editor-toolbar button:hover {
+  background: rgba(37, 99, 235, 0.15) !important;
+  border-color: transparent !important;
+  color: #60a5fa !important;
+}
+
+.EasyMDEContainer .editor-toolbar i.separator {
+  border-left: 1px solid #374151 !important;
+  border-right: none !important;
+}
+
+/* --- Área de edición --- */
+.EasyMDEContainer .CodeMirror {
+  background: #111827 !important;
+  color: #e5e7eb !important;
+  border: 1px solid #374151 !important;
+  border-radius: 0 0 8px 8px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  line-height: 1.6 !important;
+}
+
+.EasyMDEContainer .CodeMirror-cursor {
+  border-left: 2px solid #60a5fa !important;
+}
+
+.EasyMDEContainer .CodeMirror-selected {
+  background: rgba(37, 99, 235, 0.3) !important;
+}
+
+.EasyMDEContainer .CodeMirror-placeholder {
+  color: #6b7280 !important;
+}
+
+/* --- Vista previa --- */
+.EasyMDEContainer .editor-preview,
+.EasyMDEContainer .editor-preview-side {
+  background: #111827 !important;
+  color: #e5e7eb !important;
+  border: 1px solid #374151 !important;
+}
+
+.EasyMDEContainer .editor-preview a,
+.EasyMDEContainer .editor-preview-side a {
+  color: #4ade80 !important;
+}
+
+.EasyMDEContainer .editor-statusbar {
+  color: #9ca3af !important;
+}
+
+/* --- Vista dividida: altura fija y scroll en ambos paneles --- */
+.EasyMDEContainer.sided--no-fullscreen {
+  align-items: stretch !important;
+}
+
+.EasyMDEContainer.sided--no-fullscreen .CodeMirror-sided {
+  height: 60vh !important;
+}
+
+.EasyMDEContainer.sided--no-fullscreen .editor-preview-active-side {
+  height: 60vh !important;
+  overflow-y: auto !important;
+}
+
+/* --- Pantalla completa --- */
+.EasyMDEContainer .editor-toolbar.fullscreen {
+  background: #1f2937 !important;
+  border-bottom: 1px solid #374151 !important;
+}
+
+.EasyMDEContainer .CodeMirror-fullscreen {
+  background: #111827 !important;
+}
