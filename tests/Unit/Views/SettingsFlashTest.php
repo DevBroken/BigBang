@@ -69,7 +69,7 @@ final class SettingsFlashTest extends TestCase
                 'title' => 'Configuración',
                 'currentPage' => 'admin/settings',
                 'settings' => [],
-                'seo' => [],
+                'seo' => \App\Support\SeoService::defaults(),
                 'themes' => [],
                 'active_theme' => 'default',
                 'tabs' => SettingsTabs::all(),

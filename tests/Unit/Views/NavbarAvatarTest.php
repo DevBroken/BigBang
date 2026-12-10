@@ -35,16 +35,16 @@ final class NavbarAvatarTest extends TestCase
         $this->requireConfiguredDatabase();
         $container = require BASE_PATH . '/bootstrap/app.php';
 
-        $db = $container->get(\App\Database\DatabaseInterface::class);
-        $row = $db->fetch('SELECT user_id, avatar FROM @member_config WHERE avatar IS NOT NULL AND avatar <> "" LIMIT 1');
-        if ($row === null) {
-            self::markTestSkipped('No hay ningún usuario con avatar en la BD de pruebas.');
-        }
-
-        $avatar = (string) $row['avatar'];
-        $container->get(\App\Auth\Session::class)->set('user_id', (int) $row['user_id']);
-
         try {
+            $db = $container->get(\App\Database\DatabaseInterface::class);
+            $row = $db->fetch('SELECT user_id, avatar FROM @member_config WHERE avatar IS NOT NULL AND avatar <> "" LIMIT 1');
+            if ($row === null) {
+                self::markTestSkipped('No hay ningún usuario con avatar en la BD de pruebas.');
+            }
+
+            $avatar = (string) $row['avatar'];
+            $container->get(\App\Auth\Session::class)->set('user_id', (int) $row['user_id']);
+
             $html = $container->get(\App\Http\View::class)->render('pages/privacy');
             self::assertStringContainsString('/uploads/avatars/' . $avatar . '-120.webp', $html);
         } finally {
@@ -60,17 +60,17 @@ final class NavbarAvatarTest extends TestCase
         $container = require BASE_PATH . '/bootstrap/app.php';
         \App\Database\DB::setContainer($container);
 
-        $db = $container->get(\App\Database\DatabaseInterface::class);
-        $row = $db->fetch('SELECT user_id, avatar FROM @member_config WHERE avatar IS NOT NULL AND avatar <> "" LIMIT 1');
-        if ($row === null) {
-            self::markTestSkipped('No hay ningún usuario con avatar en la BD de pruebas.');
-        }
-
-        $avatar = (string) $row['avatar'];
-        $container->get(\App\Auth\Session::class)->set('user_id', (int) $row['user_id']);
-        $_SERVER['REQUEST_URI'] = '/';
-
         try {
+            $db = $container->get(\App\Database\DatabaseInterface::class);
+            $row = $db->fetch('SELECT user_id, avatar FROM @member_config WHERE avatar IS NOT NULL AND avatar <> "" LIMIT 1');
+            if ($row === null) {
+                self::markTestSkipped('No hay ningún usuario con avatar en la BD de pruebas.');
+            }
+
+            $avatar = (string) $row['avatar'];
+            $container->get(\App\Auth\Session::class)->set('user_id', (int) $row['user_id']);
+            $_SERVER['REQUEST_URI'] = '/';
+
             require BASE_PATH . '/routes/web.php';
             $request = $container->get(\App\Http\Request::class);
             $response = $container->get(\App\Http\Response::class);

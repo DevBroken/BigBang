@@ -22,16 +22,30 @@ use PHPUnit\Framework\TestCase;
 final class ExtensionDownMigrationTest extends TestCase
 {
     private string $base;
+    private bool $createdPagesDir = false;
 
     protected function setUp(): void
     {
         $this->base = sys_get_temp_dir() . '/bb_down_test_' . bin2hex(random_bytes(6));
         mkdir($this->base . '/extends/pages', 0777, true);
+
+        // En un checkout limpio extends/pages no existe (no está versionado).
+        // El runner espera el directorio de extensiones: lo creamos para el test.
+        $pages = BASE_PATH . '/extends/pages';
+        if (!is_dir($pages)) {
+            mkdir($pages, 0777, true);
+            $this->createdPagesDir = true;
+        }
     }
 
     protected function tearDown(): void
     {
         $this->remove($this->base);
+
+        if ($this->createdPagesDir) {
+            @rmdir(BASE_PATH . '/extends/pages');
+            $this->createdPagesDir = false;
+        }
     }
 
     private function remove(string $path): void
