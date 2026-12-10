@@ -37,7 +37,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: mbstring, pdo_mysql, zip, gd, curl, openssl
+          extensions: mbstring, mysqli, pdo_mysql, zip, gd, curl, openssl
           tools: composer:v2
           coverage: none
 
@@ -51,7 +51,7 @@ jobs:
           sed -i \
             -e "s|@APP_URL|http://localhost|" \
             -e "s|@APP_KEY|${APP_KEY}|" \
-            -e "s|@DRIVER|mysqli|" \
+            -e "s|@DRIVER|mysql|" \
             -e "s|@HOST|127.0.0.1|" \
             -e "s|@PORT|3306|" \
             -e "s|@DATABASE|bigbang_test|" \
