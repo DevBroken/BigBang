@@ -1,0 +1,41 @@
+name: Deploy (FTP)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Solo simular la subida (no sube archivos)'
+        type: boolean
+        default: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Deploy to Infinity Free via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/htdocs/' }}
+          timeout: 120000
+          dry-run: ${{ inputs.dry_run }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/tests/**
+            **/.env
+            **/.env.*
+            **/storage/logs/**
+            **/storage/cache/**
+            **/.phpunit.cache/**
+            **/phpunit.xml.dist
+            **/phpstan.neon.dist
+            **/composer.lock
+            **/README.md
