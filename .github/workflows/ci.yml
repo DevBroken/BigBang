@@ -62,6 +62,9 @@ jobs:
             .env
           cat .env
 
+      - name: Run database migrations
+        run: php bin/console migrate
+
       - name: Run Composer security audit
         run: composer audit
 
