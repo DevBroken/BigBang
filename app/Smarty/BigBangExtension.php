@@ -58,6 +58,12 @@ class BigBangExtension extends Base
                 return number_format($abbreviated, $precision) . $units[$pow];
             },
             'absolute_url' => static fn (string $path): string => Html::absolute($path),
+            'markdown' => static function (string $markdown): string {
+                static $renderer = null;
+                $renderer ??= new \App\Support\Markdown\MarkdownRenderer();
+
+                return $renderer->render($markdown);
+            },
             'base64_encode' => static fn (string $string): string => base64_encode($string),
             'print_r' => static function (mixed $value): string {
                 if (is_array($value) || is_object($value)) {

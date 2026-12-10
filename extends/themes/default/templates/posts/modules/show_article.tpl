@@ -37,7 +37,7 @@
     </div>
 
     <div class="post-view__content">
-        {$post->body|nl2br}
+        {$post->body|markdown nofilter}
     </div>
 
     <div class="post-view__reactions" data-post-id="{$post->id}">

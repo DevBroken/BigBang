@@ -93,7 +93,7 @@
                     <textarea
                         id="body"
                         name="body"
-                        class="form-textarea"
+                        class="form-textarea easymde"
                         rows="10"
                         required
                         minlength="10"
@@ -132,4 +132,16 @@
         </div>
     </form>
 </div>
+
+<link rel="stylesheet" href="{$site_url}assets/vendor/easymde/easymde.min.css">
+<script src="{$site_url}assets/vendor/easymde/easymde.min.js"></script>
+<script>
+    document.querySelectorAll('.easymde').forEach(function (textarea) {
+        new EasyMDE({
+            element: textarea,
+            spellChecker: false,
+            placeholder: "Escribí tu publicación en Markdown..."
+        });
+    });
+</script>
 {/block}

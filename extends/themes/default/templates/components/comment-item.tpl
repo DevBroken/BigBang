@@ -33,7 +33,7 @@
             <span class="comment-time">{$comment->time_ago}</span>
         </div>
 
-        <p class="comment-body">{$comment->body|escape:'html'|nl2br nofilter}</p>
+        <p class="comment-body">{$comment->body|markdown nofilter}</p>
 
         {if !$isNested && $canInteract}
             <button type="button" class="comment-reply-btn" data-id="{$comment->id}">
