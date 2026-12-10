@@ -25,3 +25,17 @@ document.querySelectorAll('.easymde').forEach(function (textarea) {
         ]
     });
 });
+
+// EasyMDE oculta el textarea (display:none), así que el navegador no puede
+// validar el campo 'required': se valida por JS antes de enviar.
+document.querySelectorAll('form').forEach(function (form) {
+    var body = form.querySelector('textarea[name="body"]');
+    if (!body) return;
+
+    form.addEventListener('submit', function (e) {
+        if (body.value.trim().length < 10) {
+            e.preventDefault();
+            alert('El contenido debe tener al menos 10 caracteres');
+        }
+    });
+});

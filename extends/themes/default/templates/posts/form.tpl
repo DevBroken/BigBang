@@ -103,7 +103,6 @@
                         name="body"
                         class="form-textarea easymde"
                         rows="10"
-                        required
                         minlength="10"
                     >{$old.body|default:$post->body|default:''}</textarea>
                 </div>
