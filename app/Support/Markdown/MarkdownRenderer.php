@@ -16,13 +16,13 @@ declare(strict_types=1);
 
 namespace App\Support\Markdown;
 
+use League\CommonMark\ConverterInterface;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
-use League\CommonMark\MarkdownConverterInterface;
 
 /**
  * Renderiza Markdown a HTML de forma segura.
@@ -35,7 +35,7 @@ use League\CommonMark\MarkdownConverterInterface;
  */
 final class MarkdownRenderer
 {
-    private MarkdownConverterInterface $converter;
+    private ConverterInterface $converter;
 
     public function __construct()
     {
