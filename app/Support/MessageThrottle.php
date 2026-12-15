@@ -51,11 +51,61 @@ final class MessageThrottle
      */
     public function allow(int $userId, string $ip): array
     {
+        return $this->check('message', $userId, $ip, 'mensajes');
+    }
+
+    /**
+     * Mismo límite por ventana, pero con contadores separados para shouts:
+     * publicar en el perfil no consume la cuota de mensajes privados.
+     *
+     * @return array{ok:bool,error:?string}
+     */
+    public function allowShout(int $userId, string $ip): array
+    {
+        return $this->check('shout', $userId, $ip, 'shouts');
+    }
+
+    /**
+     * Subida de imágenes para shouts: cupo propio para que subir fotos no
+     * consuma la cuota de publicar ni la de mensajes.
+     *
+     * @return array{ok:bool,error:?string}
+     */
+    public function allowShoutUpload(int $userId, string $ip): array
+    {
+        return $this->check('shout_upload', $userId, $ip, 'imágenes de shouts');
+    }
+
+    /**
+     * Comentarios de shouts: cupo propio, separado de mensajes y de publicar.
+     *
+     * @return array{ok:bool,error:?string}
+     */
+    public function allowShoutComment(int $userId, string $ip): array
+    {
+        return $this->check('shout_comment', $userId, $ip, 'comentarios de shouts');
+    }
+
+    /**
+     * Denuncias de shouts: evita inundar la cola de moderación.
+     *
+     * @return array{ok:bool,error:?string}
+     */
+    public function allowShoutReport(int $userId, string $ip): array
+    {
+        return $this->check('shout_report', $userId, $ip, 'denuncias');
+    }
+
+    /**
+     * @return array{ok:bool,error:?string}
+     */
+    private function check(string $prefix, int $userId, string $ip, string $cosa): array
+    {
         $window = 3600;
 
         foreach ([
-            ['message_user', (string) $userId, $this->perUser, 'Demasiados mensajes en poco tiempo. Espera un momento.'],
-            ['message_ip', $ip, $this->perIp, 'Demasiados mensajes desde esta conexión. Espera un momento.'],
+            [$prefix . '_user', (string) $userId, $this->perUser, "Demasiados {$cosa} en poco tiempo. Espera un momento."],
+            [$prefix . '_ip', $ip, $this->perIp, "Demasiados {$cosa} desde esta conexión. Espera un momento."],
         ] as [$scope, $subject, $limit, $error]) {
             if (!$this->hit((string) $scope, $subject, $limit, $window)) {
                 return ['ok' => false, 'error' => $error];

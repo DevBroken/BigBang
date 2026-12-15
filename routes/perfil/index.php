@@ -41,6 +41,30 @@ $router->post('/perfil/{username}/block', [ProfileController::class, 'toggleBloc
 $router->middleware('POST', '/perfil/{username}/block', $requireSession);
 $router->post('/perfil/{username}/report', [ProfileController::class, 'report']);
 $router->middleware('POST', '/perfil/{username}/report', $requireSession);
+$router->post('/perfil/{username}/shout', [ProfileController::class, 'createShout']);
+$router->middleware('POST', '/perfil/{username}/shout', $requireSession);
+$router->post('/perfil/{username}/shout-image', [ProfileController::class, 'uploadShoutImage']);
+$router->middleware('POST', '/perfil/{username}/shout-image', $requireSession);
+
+// Shouts por hashtag (público, destino de los #tags de los shouts)
+$router->get('/hashtag/{tag}', [ProfileController::class, 'hashtag']);
+
+// Interacciones con un shout: reacciones, comentarios, denuncias y moderación
+$router->get('/shouts/{id}/comments', [ProfileController::class, 'listShoutComments']);
+$router->post('/shouts/{id}/reaction', [ProfileController::class, 'toggleShoutReaction']);
+$router->middleware('POST', '/shouts/{id}/reaction', $requireSession);
+$router->post('/shouts/{id}/comments', [ProfileController::class, 'addShoutComment']);
+$router->middleware('POST', '/shouts/{id}/comments', $requireSession);
+$router->post('/shouts/{id}/report', [ProfileController::class, 'reportShout']);
+$router->middleware('POST', '/shouts/{id}/report', $requireSession);
+$router->post('/shouts/{id}/edit', [ProfileController::class, 'editShout']);
+$router->middleware('POST', '/shouts/{id}/edit', $requireSession);
+$router->post('/shouts/{id}/delete', [ProfileController::class, 'deleteShout']);
+$router->middleware('POST', '/shouts/{id}/delete', $requireSession);
+$router->post('/shouts/{id}/hide', [ProfileController::class, 'hideShout']);
+$router->middleware('POST', '/shouts/{id}/hide', $requireSession);
+$router->post('/shouts/{id}/share', [ProfileController::class, 'shareShout']);
+$router->middleware('POST', '/shouts/{id}/share', $requireSession);
 
 // Alias with @username
 $router->get('/profile/@{username}', [ProfileController::class, 'show']);

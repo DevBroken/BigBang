@@ -238,6 +238,18 @@ $builder->addDefinitions([
         return new \App\Repository\CommentRepository($db);
     }),
 
+    // Profile Activity Repository (feed Todos/Shouts/Posts/Comentarios/Reacciones)
+    \App\Repository\ProfileActivityRepository::class => \DI\factory(function ($container) {
+        $db = $container->get(App\Database\DatabaseInterface::class);
+        return new \App\Repository\ProfileActivityRepository($db);
+    }),
+
+    // Shout Repository (mensajes cortos del perfil propio)
+    \App\Repository\ShoutRepository::class => \DI\factory(function ($container) {
+        $db = $container->get(App\Database\DatabaseInterface::class);
+        return new \App\Repository\ShoutRepository($db);
+    }),
+
     // Post Service
     PostService::class => \DI\factory(function ($container) {
         return new PostService(
