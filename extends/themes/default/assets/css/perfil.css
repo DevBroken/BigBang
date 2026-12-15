@@ -177,6 +177,14 @@
    line-height: 1;
    color: var(--color-text-tertiary);
 }
+.meta-item a {
+   color: var(--color-primary);
+   text-decoration: none;
+   overflow-wrap: anywhere;
+}
+.meta-item a:hover {
+   text-decoration: underline;
+}
 .profile-bio {
    margin-top: var(--spacing-sm);
    max-width: 68ch;

@@ -33,6 +33,13 @@
                             <i class="icon-map-pin" aria-hidden="true"></i> {$profile.location}
                         </span>
                     {/if}
+                    {if $profile.website}
+                        <span class="meta-item">
+                            <i class="icon-globe" aria-hidden="true"></i>
+                            <a href="{$profile.website|escape:'html'}" target="_blank" rel="noopener noreferrer"
+                               title="Sitio web de {$profile.username|escape:'html'}">{$profile.website|truncate:42:'…'}</a>
+                        </span>
+                    {/if}
                     <span class="meta-item">
                         <i class="icon-calendar" aria-hidden="true"></i> Miembro desde {$profile.registeredAt|date_format:"%Y"}
                     </span>
