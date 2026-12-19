@@ -314,31 +314,40 @@ final class MemberRepository
 
     public function getTop(int $limit = 5, string $period = 'week'): array
     {
-        $where = "is_active = 1 AND is_banned = 0";
+        $where = "m.is_active = 1 AND m.is_banned = 0";
         $params = ['limit' => $limit];
 
         switch ($period) {
             case 'month':
-                $where .= " AND created_at >= :period_start";
+                $where .= " AND m.created_at >= :period_start";
                 $params['period_start'] = time() - 2592000;
                 break;
             case 'all':
                 break;
             default: // week
-                $where .= " AND created_at >= :period_start";
+                $where .= " AND m.created_at >= :period_start";
                 $params['period_start'] = time() - 604800;
                 break;
         }
 
         $stmt = $this->db->query(
-            "SELECT id, username, role, points, posts_count, comments_count
-             FROM @members
+            "SELECT m.id, m.username, m.role, m.points, m.posts_count, m.comments_count, mc.avatar
+             FROM @members m
+             LEFT JOIN @member_config mc ON mc.user_id = m.id
              WHERE {$where}
-             ORDER BY points DESC, posts_count DESC
+             ORDER BY m.points DESC, m.posts_count DESC
              LIMIT :limit",
             $params
         );
-        return $stmt->fetchAll();
+        $rows = $stmt->fetchAll();
+
+        foreach ($rows as &$row) {
+            $row['avatarUrl'] = Member::avatarUrl($row['avatar'] ?? null, 64);
+            $row['avatarFallback'] = Member::avatarFallback($row['avatar'] ?? null, 64);
+        }
+        unset($row);
+
+        return $rows;
     }
 
     public function paginate(string $search = '', string $role = '', int $limit = 20, ?array $cursor = null): array

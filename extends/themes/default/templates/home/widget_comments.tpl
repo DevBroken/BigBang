@@ -9,7 +9,9 @@
                 {foreach $latest_comments as $comment}
                     <li class="widget-item">
                         <div class="widget-avatar">
-                            <div class="avatar avatar-sm">{$comment->username|substr:0:2|upper}</div>
+                            <div class="avatar avatar-sm">
+                                <img src="{$comment->avatarUrl}" alt="{$comment->username|escape:'html'}" loading="lazy" onerror="this.onerror=null;this.src='{$comment->avatarFallback}'">
+                            </div>
                         </div>
                         <div>
                             <a href="/posts/{$comment->postSlug}#comment-{$comment->id}" class="widget-link">{$comment->username}</a>

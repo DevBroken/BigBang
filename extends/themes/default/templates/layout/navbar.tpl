@@ -50,15 +50,11 @@
             <div class="navbar-dropdown">
                 <a href="/profile" class="nav-link navbar-user flex items-center gap-2">
                     <div class="avatar avatar-sm">
-                        {if $user.avatar|default:''}
-                            {* $user.avatar es el nombre de archivo; la URL la calcula MemberFormatter. *}
-                            <picture>
-                                <source srcset="{$user.avatarFallback}" type="image/png">
-                                <img src="{$user.avatarUrl}" alt="{$user.username}" class="avatar-img" loading="lazy">
-                            </picture>
-                        {else}
-                            <div class="avatar-fallback">{$user.username|truncate:1:''}</div>
-                        {/if}
+                        {* avatarUrl/avatarFallback los calcula MemberFormatter (fallback = logo si no hay avatar). *}
+                        <picture>
+                            <source srcset="{$user.avatarFallback|default:'/assets/images/brand/Logo-64.png'}" type="image/png">
+                            <img src="{$user.avatarUrl|default:'/assets/images/brand/Logo-64.webp'}" alt="{$user.username}" class="avatar-img" loading="lazy">
+                        </picture>
                     </div>
                     <span>{$user.username}</span>
                 </a>

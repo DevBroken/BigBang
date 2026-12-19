@@ -47,6 +47,8 @@ final class Post extends Entity
     public ?string $categoryColor = null;
     public ?string $authorName = null;
     public ?string $authorAvatar = null;
+    public ?string $authorAvatarUrl = null;
+    public ?string $authorAvatarFallback = null;
     public ?string $authorRole = null;
     public ?int $publishedAt = null;
     public int $createdAt = 0;

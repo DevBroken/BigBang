@@ -303,6 +303,16 @@ final class PostController extends BaseController
             return;
         }
 
+        // Visita única en 24h (por usuario logueado o IP hasheada).
+        // Si el tracking falla (p. ej. tabla sin migrar), la página carga igual.
+        try {
+            $viewerId = $this->auth->isLoggedIn() ? $this->auth->userId() : null;
+            if ($this->postService->recordView($post->id, $viewerId, $request->ip())) {
+                $post->viewsCount++;
+            }
+        } catch (\Throwable) {
+        }
+
         // Determinar dirección de paginación
         $nextCursor = $request->input('next_cursor') ? $this->decodeCursor($request->input('next_cursor')) : null;
         $prevCursor = $request->input('prev_cursor') ? $this->decodeCursor($request->input('prev_cursor')) : null;

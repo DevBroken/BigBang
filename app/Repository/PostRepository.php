@@ -18,6 +18,7 @@ namespace App\Repository;
 
 use App\Database\DB;
 use App\Database\DatabaseInterface;
+use App\Domain\Entities\Member;
 use App\Domain\Entities\Post;
 
 /**
@@ -46,10 +47,11 @@ final class PostRepository
     {
         $row = $this->db->fetch(
             "SELECT p.*, m.username AS author_name, m.role AS author_role,
-                    NULL AS author_avatar,
+                    mc.avatar AS author_avatar,
                     c.name AS category_name
              FROM @posts p
              LEFT JOIN @members m ON p.user_id = m.id
+             LEFT JOIN @member_config mc ON mc.user_id = m.id
              LEFT JOIN @categories c ON p.category_id = c.id
              WHERE p.slug = :slug AND p.status != 'deleted'",
             ['slug' => $slug]
@@ -270,9 +272,10 @@ final class PostRepository
      */
     public function getLatest(int $limit = 10): array
     {
-        $sql = "SELECT p.*, m.username AS author_name, m.role AS author_role, NULL AS author_avatar, c.name AS category_name, c.color AS category_color
+        $sql = "SELECT p.*, m.username AS author_name, m.role AS author_role, mc.avatar AS author_avatar, c.name AS category_name, c.color AS category_color
                 FROM @posts p
                 LEFT JOIN @members m ON p.user_id = m.id
+                LEFT JOIN @member_config mc ON mc.user_id = m.id
                 LEFT JOIN @categories c ON p.category_id = c.id
                 WHERE p.status = 'published'
                 ORDER BY p.created_at DESC, p.id DESC
@@ -289,9 +292,12 @@ final class PostRepository
      */
     public function getSticky(int $limit = 5): array
     {
-        $sql = "SELECT * FROM @posts
-                WHERE status = 'published' AND is_sticky = 1
-                ORDER BY created_at DESC
+        $sql = "SELECT p.*, m.username AS author_name, m.role AS author_role, mc.avatar AS author_avatar
+                FROM @posts p
+                LEFT JOIN @members m ON p.user_id = m.id
+                LEFT JOIN @member_config mc ON mc.user_id = m.id
+                WHERE p.status = 'published' AND p.is_sticky = 1
+                ORDER BY p.created_at DESC
                 LIMIT :limit";
 
         $stmt = $this->db->query($sql, ['limit' => $limit]);
@@ -382,6 +388,46 @@ final class PostRepository
     public function incrementViews(int $id): int
     {
         return DB::increment('posts', 'views_count', 'id = :id', ['id' => $id]);
+    }
+
+    /**
+     * Registra una visita única al post en las últimas 24h: por user_id si
+     * hay sesión, por IP (hasheada) si es visitante. Solo suma a
+     * views_count cuando la visita es nueva.
+     */
+    public function recordView(int $postId, ?int $userId, string $ip): bool
+    {
+        $now = time();
+        $since = $now - 86400;
+        $visitorHash = hash('sha256', $userId !== null ? 'user:' . $userId : 'ip:' . $ip);
+
+        $existing = $this->db->fetch(
+            'SELECT id FROM @post_views
+             WHERE post_id = :post_id AND visitor_hash = :visitor_hash AND created_at >= :since
+             LIMIT 1',
+            ['post_id' => $postId, 'visitor_hash' => $visitorHash, 'since' => $since]
+        );
+        if ($existing !== null) {
+            return false;
+        }
+
+        // Borra el registro caducado de este visitante para acotar la tabla.
+        $this->db->delete(
+            'post_views',
+            'post_id = :post_id AND visitor_hash = :visitor_hash AND created_at < :since',
+            ['post_id' => $postId, 'visitor_hash' => $visitorHash, 'since' => $since]
+        );
+
+        $this->db->insert('post_views', [
+            'post_id' => $postId,
+            'user_id' => $userId,
+            'visitor_hash' => $visitorHash,
+            'created_at' => $now,
+        ]);
+
+        $this->incrementViews($postId);
+
+        return true;
     }
 
     public function incrementCommentsCount(int $id): int
@@ -694,6 +740,8 @@ final class PostRepository
         $post->authorName = $row['author_name'] ?? null;
         $post->authorRole = $row['author_role'] ?? null;
         $post->authorAvatar = $row['author_avatar'] ?? null;
+        $post->authorAvatarUrl = Member::avatarUrl($row['author_avatar'] ?? null, 64);
+        $post->authorAvatarFallback = Member::avatarFallback($row['author_avatar'] ?? null, 64);
 
         // Category info from JOIN
         $post->categoryName = $row['category_name'] ?? null;

@@ -16,7 +16,7 @@
 
             {if $photo.author_name}
                 <p class="photo-detail-author">
-                    <span class="photo-avatar" aria-hidden="true">{$photo.author_name|truncate:1:''|upper}</span>
+                    <span class="photo-avatar"><img src="{$photo.author_avatar_url|default:'/assets/images/brand/Logo-64.webp'}" alt="{$photo.author_name|escape:'html'}" loading="lazy" onerror="this.onerror=null;this.src='{$photo.author_avatar_fallback|default:'/assets/images/brand/Logo-64.png'}'"></span>
                     <span>Subida por <strong>{$photo.author_name|escape:'html'}</strong></span>
                 </p>
             {/if}

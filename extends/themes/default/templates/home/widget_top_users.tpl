@@ -15,7 +15,9 @@
                     <li class="widget-item">
                         <span class="widget-rank">{$user@iteration}</span>
                         <div class="widget-avatar">
-                            <div class="avatar avatar-sm">{$user['username']|substr:0:2|upper}</div>
+                            <div class="avatar avatar-sm">
+                                <img src="{$user['avatarUrl']|default:'/assets/images/brand/Logo-64.webp'}" alt="{$user['username']|escape:'html'}" loading="lazy" onerror="this.onerror=null;this.src='{$user['avatarFallback']|default:'/assets/images/brand/Logo-64.png'}'">
+                            </div>
                         </div>
                         <div>
                             <a href="/perfil/{$user['username']}" class="widget-link">{$user['username']}</a>

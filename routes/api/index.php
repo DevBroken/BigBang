@@ -356,6 +356,8 @@ $router->get('/api/top/users', function ($request, $response) use ($container) {
             'id' => $user['id'],
             'username' => $user['username'],
             'points' => (int) $user['points'],
+            'avatarUrl' => $user['avatarUrl'] ?? '/assets/images/brand/Logo-64.webp',
+            'avatarFallback' => $user['avatarFallback'] ?? '/assets/images/brand/Logo-64.png',
         ];
     }, $users);
 

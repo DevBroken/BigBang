@@ -34,4 +34,6 @@ final class Photo extends Entity
     public ?array $storage_meta = null;
     public string $created_at = '';
     public ?string $author_name = null;
+    public ?string $author_avatar_url = null;
+    public ?string $author_avatar_fallback = null;
 }

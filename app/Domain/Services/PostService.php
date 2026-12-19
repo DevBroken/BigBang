@@ -199,6 +199,15 @@ final class PostService
     }
 
     /**
+     * Registra una visita única (24h por usuario o IP hasheada).
+     * Devuelve true si es una visita nueva y se sumó a views_count.
+     */
+    public function recordView(int $postId, ?int $userId, string $ip): bool
+    {
+        return $this->posts->recordView($postId, $userId, $ip);
+    }
+
+    /**
      * Get latest posts
      */
     public function getLatest(int $limit = 10): array

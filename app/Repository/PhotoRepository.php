@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Database\DatabaseInterface;
+use App\Domain\Entities\Member;
 use App\Domain\Entities\Photo;
 
 final class PhotoRepository
@@ -31,8 +32,9 @@ final class PhotoRepository
     public function findById(int $id): ?Photo
     {
         $row = $this->db->fetch(
-            "SELECT p.*, m.username AS author_name FROM @photos p
+            "SELECT p.*, m.username AS author_name, mc.avatar AS author_avatar FROM @photos p
              LEFT JOIN @members m ON p.user_id = m.id
+             LEFT JOIN @member_config mc ON mc.user_id = m.id
              WHERE p.id = :id LIMIT 1",
             ['id' => $id]
         );
@@ -45,8 +47,9 @@ final class PhotoRepository
      */
     public function latest(int $limit, ?int $cursor = null): array
     {
-        $sql = "SELECT p.*, m.username AS author_name FROM @photos p
-                LEFT JOIN @members m ON p.user_id = m.id";
+        $sql = "SELECT p.*, m.username AS author_name, mc.avatar AS author_avatar FROM @photos p
+                LEFT JOIN @members m ON p.user_id = m.id
+             LEFT JOIN @member_config mc ON mc.user_id = m.id";
         $params = [];
         if ($cursor !== null && $cursor > 0) {
             $sql .= " WHERE p.id < :cursor";
@@ -63,8 +66,9 @@ final class PhotoRepository
      */
     public function byUser(int $userId, int $limit, ?int $cursor = null): array
     {
-        $sql = "SELECT p.*, m.username AS author_name FROM @photos p
+        $sql = "SELECT p.*, m.username AS author_name, mc.avatar AS author_avatar FROM @photos p
                 LEFT JOIN @members m ON p.user_id = m.id
+             LEFT JOIN @member_config mc ON mc.user_id = m.id
                 WHERE p.user_id = :uid";
         $params = ['uid' => $userId];
         if ($cursor !== null && $cursor > 0) {
@@ -85,6 +89,7 @@ final class PhotoRepository
         $sql = "SELECT p.*, m.username AS author_name FROM @photo_favorites f
                 JOIN @photos p ON p.id = f.photo_id
                 LEFT JOIN @members m ON p.user_id = m.id
+             LEFT JOIN @member_config mc ON mc.user_id = m.id
                 WHERE f.user_id = :uid";
         $params = ['uid' => $userId];
         if ($cursor !== null && $cursor > 0) {
@@ -206,6 +211,8 @@ final class PhotoRepository
                     : null),
             'created_at' => (string) ($row['created_at'] ?? ''),
             'author_name' => $row['author_name'] ?? null,
+            'author_avatar_url' => Member::avatarUrl($row['author_avatar'] ?? null, 64),
+            'author_avatar_fallback' => Member::avatarFallback($row['author_avatar'] ?? null, 64),
         ]);
     }
 }

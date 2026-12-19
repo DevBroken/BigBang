@@ -39,11 +39,13 @@ $.ready(function () {
 
             let html = `<ul class="widget-list">`;
             data.items.forEach(function (user, i) {
+                const avatarUrl = user.avatarUrl || '/assets/images/brand/Logo-64.webp';
+                const avatarFallback = user.avatarFallback || '/assets/images/brand/Logo-64.png';
                 html += `
                     <li class="widget-item">
                         <span class="widget-rank">${i + 1}</span>
                         <div class="widget-avatar">
-                            <div class="avatar avatar-sm">${user.username.substring(0, 2).toUpperCase()}</div>
+                            <div class="avatar avatar-sm"><img src="${avatarUrl}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${avatarFallback}'"></div>
                         </div>
                         <div>
                             <a href="/perfil/${user.username}" class="widget-link">${user.username}</a>
