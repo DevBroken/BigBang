@@ -35,7 +35,7 @@
         <tbody>
             {if $posts}
                 {foreach $posts as $p}
-                <tr data-post-id="{$p.id}">
+                <tr{if $p.status == 'hidden'} class="is-hidden"{/if} data-post-id="{$p.id}">
                     <td>{$p.id}</td>
                     <td>
                         <a href="/posts/{$p.slug}">{$p.title|truncate:50}</a>
@@ -86,6 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
         select.addEventListener('change', function() {
             var postId = this.dataset.postId;
             var status = this.value;
+            this.closest('tr').classList.toggle('is-hidden', status === 'hidden');
             var csrf = this.dataset.csrf;
             fetch('/admin/posts/status', {
                 method: 'POST',

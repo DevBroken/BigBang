@@ -46,6 +46,11 @@
     background: var(--color-primary-soft);
 }
 
+/* Post oculto por moderación: translúcido (el panel solo lo ven staff). */
+.admin-table tr.is-hidden {
+    opacity: 0.8;
+}
+
 /* ============================================================
    Auxiliares de layout
    ============================================================ */
