@@ -76,7 +76,7 @@ final class MessageController extends BaseController
         } elseif ($box === 'avisos') {
             $conversations = array_values(array_filter(
                 $conversations,
-                static fn (array $c): bool => $c['subject'] === 'system'
+                static fn (array $c): bool => ($c['subject'] ?? '') === 'system'
             ));
         }
 

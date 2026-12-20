@@ -34,7 +34,7 @@
                                         <div class="messages-list-body">
                                             <div class="messages-list-top">
                                                 <strong>{$d.recipient_username|default:'Sin destinatario'|escape:'html'}</strong>
-                                                <span>{$d.updated_at|date_format:"%d/%m %H:%i"}</span>
+                                                <span class="local-time" data-ts="{$d.updated_at}">{$d.updated_at|date_format:"%d/%m %H:%i"}</span>
                                             </div>
                                             <p>{$d.body|truncate:60|escape:'html'}</p>
                                         </div>
@@ -51,8 +51,8 @@
                     <ul class="messages-list">
                         {if !empty($conversations)}
                             {foreach $conversations as $c}
-                                {$isSystem = $c.subject === 'system'}
-                                {$isStaff = $c.other_role === 'admin' || $c.other_role === 'mod'}
+                                {$isSystem = $c.subject|default:'' === 'system'}
+                                {$isStaff = $c.other_role|default:'' === 'admin' || $c.other_role|default:'' === 'mod'}
                                 {$label = $isSystem ? 'Sistema' : ($isStaff ? 'Equipo' : $c.other_username)}
                                 <li class="messages-list-item {if $selected && $selected.conversation_id == $c.conversation_id}is-active{/if} {if $c.unread_count > 0}unread{/if}">
                                     <a href="/mensajes/{$c.conversation_id}?box={$box}">
@@ -62,7 +62,7 @@
                                         <div class="messages-list-body">
                                             <div class="messages-list-top">
                                                 <strong>{$label|escape:'html'}</strong>
-                                                <span>{$c.last_message_at|date_format:"%d/%m %H:%i"}</span>
+                                                <span class="local-time" data-ts="{$c.last_message_at}">{$c.last_message_at|date_format:"%d/%m %H:%i"}</span>
                                             </div>
                                             <p>{$c.last_body|default:''|truncate:60|escape:'html'}</p>
                                             {if $isSystem}<span class="messages-tag messages-tag--system">Sistema</span>{/if}
@@ -113,7 +113,7 @@
                     </div>
                 {elseif $selected}
                     <div class="messages-thread-head">
-                        <h2>{if $selected.subject == 'system'}Sistema{elseif $selected.other_role === 'admin' || $selected.other_role === 'mod'}Equipo{else}{$selected.other_username|default:$selected.username|escape:'html'}{/if}</h2>
+                        <h2>{if $selected.subject|default:'' == 'system'}Sistema{elseif $selected.other_role|default:'' === 'admin' || $selected.other_role|default:'' === 'mod'}Equipo{else}{$selected.other_username|default:$selected.username|escape:'html'}{/if}</h2>
                     </div>
 
                     <div class="messages-thread" id="messages-thread" data-conversation="{$selected.conversation_id}" data-me="{$user.id}">
@@ -123,7 +123,7 @@
                                 <div class="message-bubble-meta">
                                     <strong>{if $own}Tú{else}{$m.username|escape:'html'}{/if}</strong>
                                     {if $m.role === 'admin' || $m.role === 'mod'}<span class="messages-tag messages-tag--staff">Staff</span>{/if}
-                                    <span>{$m.created_at|date_format:"%d/%m/%Y %H:%i"}</span>
+                                    <span class="local-time" data-ts="{$m.created_at}">{$m.created_at|date_format:"%d/%m/%Y %H:%i"}</span>
                                 </div>
                                 <p>{$m.body|escape:'html'|nl2br nofilter}</p>
                             </div>

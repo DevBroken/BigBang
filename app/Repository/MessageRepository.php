@@ -197,18 +197,34 @@ final class MessageRepository
     }
 
     /**
-     * @return array{id:int,username:string}|null
+     * El otro participante con los datos que la vista de conversación usa
+     * (subject/rol para «Sistema»/«Equipo»), no solo id y username.
+     *
+     * @return array{id:int,username:string,other_username:string,other_role:string,subject:string,conversation_id:int}|null
      */
     public function getOtherParticipant(int $conversationId, int $userId): ?array
     {
         $row = $this->db->fetch(
-            'SELECT u.id, u.username FROM @conversation_participants cp
+            'SELECT u.id, u.username, u.role AS other_role, c.subject
+             FROM @conversation_participants cp
              INNER JOIN @members u ON u.id = cp.user_id
+             LEFT JOIN @conversations c ON c.id = cp.conversation_id
              WHERE cp.conversation_id = :cid AND cp.user_id != :uid LIMIT 1',
             ['cid' => $conversationId, 'uid' => $userId]
         );
 
-        return $row === null ? null : ['id' => (int) $row['id'], 'username' => (string) $row['username']];
+        if ($row === null) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $row['id'],
+            'username' => (string) $row['username'],
+            'other_username' => (string) $row['username'],
+            'other_role' => (string) ($row['other_role'] ?? ''),
+            'subject' => (string) ($row['subject'] ?? ''),
+            'conversation_id' => $conversationId,
+        ];
     }
 
     public function markConversationRead(int $conversationId, int $userId): void

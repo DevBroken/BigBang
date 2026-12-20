@@ -13,6 +13,15 @@ function clearError(form) {
     form.find('.messages-compose-error').attr('hidden', 'hidden').hide();
 }
 
+// Formatea un timestamp Unix en la zona horaria del navegador (dd/mm/yyyy hh:mm).
+function formatLocalTime(ts) {
+    const d = new Date(Number(ts) * 1000);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear()
+        + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+
 function appendBubble(thread, item, meId) {
     if (thread.find('[data-message-id="' + item.id + '"]').length) return;
     const own = Number(item.user_id) === Number(meId);
@@ -25,7 +34,7 @@ function appendBubble(thread, item, meId) {
     if (item.role === 'admin' || item.role === 'mod') {
         meta.append($('<span class="messages-tag messages-tag--staff"></span>').text('Staff'));
     }
-    meta.append($('<span></span>').text(item.time));
+    meta.append($('<span></span>').text(item.ts ? formatLocalTime(item.ts) : item.time));
     bubble.append(meta);
     bubble.append($('<p></p>').text(item.body));
     thread.append(bubble);
@@ -34,6 +43,13 @@ function appendBubble(thread, item, meId) {
 }
 
 $.ready(function () {
+    // Las horas renderizadas por el servidor vienen en su zona: se reescriben
+    // en la del navegador (el timestamp Unix guardado no depende de zona).
+    document.querySelectorAll('.local-time[data-ts]').forEach(function (el) {
+        const formatted = formatLocalTime(el.getAttribute('data-ts'));
+        if (formatted) el.textContent = formatted;
+    });
+
     const compose = $('#messages-compose');
     const thread = $('#messages-thread');
     const newForm = $('#compose-new-form');
@@ -154,20 +170,36 @@ $.ready(function () {
         const last = thread.find('[data-message-id]').last();
         if (last.length) afterId = parseInt(last.attr('data-message-id'), 10) || 0;
 
-        setInterval(function () {
-            if (document.hidden) return;
+        let polling = false;
+        function pollNow() {
+            if (polling || !conversationId) return;
+            polling = true;
             $.ajax({
                 url: '/api/messages/thread?c=' + conversationId + '&after_id=' + afterId,
                 method: 'GET',
                 success: function (data) {
-                    if (!data || !data.success || !Array.isArray(data.items)) return;
-                    data.items.forEach(function (item) {
-                        appendBubble(thread, item, meId);
-                        afterId = Math.max(afterId, Number(item.id) || 0);
-                    });
+                    if (data && data.success && Array.isArray(data.items)) {
+                        data.items.forEach(function (item) {
+                            appendBubble(thread, item, meId);
+                            afterId = Math.max(afterId, Number(item.id) || 0);
+                        });
+                    }
                 },
                 error: function () {},
+                complete: function () { polling = false; },
             });
+        }
+
+        setInterval(function () {
+            // En segundo plano no se pollea; al volver se dispara al instante (abajo).
+            if (!document.hidden) pollNow();
         }, 15000);
+
+        // Al volver a la pestaña/ventana, los mensajes que llegaron mientras
+        // estaba oculta entran en el acto (mismo criterio que notificaciones).
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) pollNow();
+        });
+        window.addEventListener('focus', pollNow);
     }
 });

@@ -273,6 +273,8 @@ $router->get('/api/messages/thread', function ($request, $response) use ($auth, 
             'sender' => (string) $m['username'],
             'role' => (string) ($m['role'] ?? 'user'),
             'time' => date('d/m/Y H:i', (int) $m['created_at']),
+            // El navegador lo formatea en su propia zona horaria.
+            'ts' => (int) $m['created_at'],
         ];
     }, $messages->getSince($conversationId, (int) $request->query('after_id', 0)));
 
