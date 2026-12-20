@@ -41,7 +41,7 @@
             {block name=content}{/block}
         </main>
     </div>
-    {scripts files=["plugins/modal.js","plugins/notifications-live.js","{$currentPage|replace:'admin/':''}.js"] defer=true module=true}
+    {scripts files=["timezone-detect.js","plugins/modal.js","plugins/notifications-live.js","{$currentPage|replace:'admin/':''}.js"] defer=true module=true}
 
     {block name=script}{/block}
 
