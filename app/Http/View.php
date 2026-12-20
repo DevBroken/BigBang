@@ -404,6 +404,30 @@ final class View
         }
 
         $this->refreshAuthState();
+
+        // Permisos granulares del usuario actual para el panel admin
+        // (el sidebar muestra solo las secciones que el rol puede abrir).
+        try {
+            $auth = $this->container->get(\App\Auth\AuthService::class);
+            $permissions = $auth->currentPermissions();
+            $this->smarty->assign('admin_permissions', $permissions);
+            $this->smarty->assign('admin_can', [
+                'access' => in_array('admin.access', $permissions, true),
+                'users' => in_array('admin.users', $permissions, true),
+                'posts' => in_array('admin.posts', $permissions, true),
+                'categories' => in_array('admin.categories', $permissions, true),
+                'roles' => in_array('admin.roles', $permissions, true),
+                'ranks' => in_array('admin.ranks', $permissions, true),
+                'settings' => in_array('admin.settings', $permissions, true),
+                'themes' => in_array('admin.themes', $permissions, true),
+                'superadmin' => $auth->hasRoleLevel(3),
+                // Moderador (2) o administrador (3): ve translúcido lo oculto.
+                'staff' => $auth->hasRoleLevel(2),
+            ]);
+        } catch (\Throwable) {
+            $this->smarty->assign('admin_permissions', []);
+            $this->smarty->assign('admin_can', []);
+        }
     }
 
     /**

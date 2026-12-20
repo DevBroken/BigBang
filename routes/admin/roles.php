@@ -24,7 +24,7 @@ use App\Http\Middleware\RequirePermission;
  * @var \DI\Container $container
  */
 
-$requireSuperAdmin = $container->get('middleware.superadmin');
+$requireSuperAdmin = $container->get('middleware.admin.roles');
 
 // Roles
 $router->get('/admin/roles', [RoleController::class, 'index']);

@@ -24,7 +24,7 @@ use App\Http\Middleware\RequirePermission;
  * @var \DI\Container $container
  */
 
-$requireSuperAdmin = $container->get('middleware.superadmin');
+$requireSuperAdmin = $container->get('middleware.admin.ranks');
 
 // Ranks
 $router->get('/admin/ranks', [RankController::class, 'index']);

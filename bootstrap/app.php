@@ -47,6 +47,13 @@ use App\Support\NavbarRenderer;
 // Set timezone
 date_default_timezone_set($_ENV['APP_TIMEZONE'] ?? 'UTC');
 
+// Zona horaria del navegador (cookie bb-tz seteada por JS en el <head>):
+// todas las fechas del sitio se formatean en la zona de cada visitante.
+$cookieTimezone = $_COOKIE['bb-tz'] ?? '';
+if (is_string($cookieTimezone) && in_array($cookieTimezone, timezone_identifiers_list(), true)) {
+    date_default_timezone_set($cookieTimezone);
+}
+
 // Error reporting based on environment
 if ($_ENV['APP_ENV'] === 'development') {
     error_reporting(E_ALL);
@@ -391,6 +398,21 @@ $builder->addDefinitions([
     }),
 
 ]);
+
+// Middleware por permiso granular del panel: cada sección exige su permiso
+// (admin.users, admin.posts, ...) en vez del nivel de rol, para que lo
+// tildado en Roles sea lo que realmente se puede ver y abrir.
+foreach (['admin.users', 'admin.posts', 'admin.categories', 'admin.roles', 'admin.ranks', 'admin.settings', 'admin.themes'] as $permission) {
+    $builder->addDefinitions([
+        'middleware.' . $permission => \DI\factory(
+            fn ($container) => new \App\Http\Middleware\RequirePermission(
+                $container->get(AuthService::class),
+                $container->get(\App\Support\ErrorHandler::class),
+                $permission
+            )
+        ),
+    ]);
+}
 
 // Build the container
 $container = $builder->build();

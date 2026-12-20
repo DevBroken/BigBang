@@ -7,20 +7,26 @@
             </a>
         </li>
     </ul>
+    {if $admin_can.settings|default:false || $admin_can.themes|default:false || $admin_can.superadmin|default:false}
     <ul class="admin-sidebar-group">
         <li class="admin-sidebar-group-label">Sistema</li>
+        {if $admin_can.settings|default:false}
         <li>
             <a href="/admin/settings" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/settings'} active{/if}">
                 <i class="icon-settings" aria-hidden="true"></i>
                 Configuración
             </a>
         </li>
+        {/if}
+        {if $admin_can.themes|default:false}
         <li>
             <a href="/admin/temas" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/temas'} active{/if}">
                 <i class="icon-palette" aria-hidden="true"></i>
                 Temas
             </a>
         </li>
+        {/if}
+        {if $admin_can.superadmin|default:false}
         <li>
             <a href="/admin/menu" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/menu'} active{/if}">
                 <i class="icon-menu" aria-hidden="true"></i>
@@ -57,43 +63,60 @@
                 Crear extensión
             </a>
         </li>
+        {/if}
     </ul>
+    {/if}
+
+    {if $admin_can.users|default:false || $admin_can.roles|default:false || $admin_can.ranks|default:false || $admin_can.posts|default:false || $admin_can.categories|default:false}
     <ul class="admin-sidebar-group">
         <li class="admin-sidebar-group-label">Gestión</li>
+        {if $admin_can.users|default:false}
         <li>
             <a href="/admin/users" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/users'} active{/if}">
                 <i class="icon-users" aria-hidden="true"></i>
                 Usuarios
             </a>
         </li>
+        {/if}
+        {if $admin_can.roles|default:false}
         <li>
             <a href="/admin/roles" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/roles'} active{/if}">
                 <i class="icon-shield" aria-hidden="true"></i>
                 Roles
             </a>
         </li>
+        {/if}
+        {if $admin_can.ranks|default:false}
         <li>
             <a href="/admin/ranks" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/ranks'} active{/if}">
                 <i class="icon-award" aria-hidden="true"></i>
                 Rangos
             </a>
         </li>
+        {/if}
+        {if $admin_can.posts|default:false}
         <li>
             <a href="/admin/posts" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/posts'} active{/if}">
                 <i class="icon-file-text" aria-hidden="true"></i>
                 Posts
             </a>
         </li>
+        {/if}
+        {if $admin_can.categories|default:false}
         <li>
             <a href="/admin/categories" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/categories'} active{/if}">
                 <i class="icon-folder" aria-hidden="true"></i>
                 Categorías
             </a>
         </li>
+        {/if}
     </ul>
+    {/if}
 
-    {* Ejecución de hooks de páginas modulares (admin_sidebar_items) — solo carga si la página está activa *}
-    {do_action hook='admin_sidebar_items'}
+    {* Ejecución de hooks de páginas modulares (admin_sidebar_items) — sus rutas son de superadmin, igual que el menú *}
+    {if $admin_can.superadmin|default:false}
+        {do_action hook='admin_sidebar_items'}
+    {/if}
 
     <div class="admin-sidebar-footer">
         <a href="/" class="admin-sidebar-link" title="Volver al sitio">
