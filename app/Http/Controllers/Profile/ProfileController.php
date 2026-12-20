@@ -165,7 +165,9 @@ final class ProfileController extends BaseController
                 $activityFilter,
                 12,
                 $viewerId,
-                $this->auth->hasPermission('mod')
+                $this->auth->hasPermission('mod'),
+                $this->auth->hasPermission('shout.edit_own'),
+                $this->auth->hasPermission('shout.delete_own')
             ),
             'activity_filter' => $activityFilter,
             'activity_counts' => $this->activity->countsByUser(
@@ -177,6 +179,9 @@ final class ProfileController extends BaseController
             'following' => $this->relatedToArray($this->members->getFollowing($member->id, 16)),
             'comments' => $this->comments->getLatestByUser($member->id, 5),
             'isOwnProfile' => $viewerId === $member->id,
+            'canPostOnWall' => $viewerId > 0 && $this->actions->canPostOnWall($viewerId, $member->id),
+            'canEditOwnShout' => $this->auth->hasPermission('shout.edit_own'),
+            'canDeleteOwnShout' => $this->auth->hasPermission('shout.delete_own'),
             'isFollowing' => $viewerId > 0 && $this->actions->isFollowing($viewerId, $member->id),
             'isBlocked' => $viewerId > 0 && $this->actions->isBlocking($viewerId, $member->id),
             'canMessage' => $viewerId > 0 && !$this->actions->hasBlockBetween($viewerId, $member->id)
@@ -188,8 +193,8 @@ final class ProfileController extends BaseController
     }
 
     /**
-     * Contexto de las acciones de shouts: sesión, CSRF y perfil propio.
-     * A diferencia del resto de acciones, acá visitante y dueño coinciden.
+     * Contexto de las acciones de shouts: sesión, CSRF y permiso de muro.
+     * El dueño siempre puede; un tercero solo si privacy_wall lo permite.
      *
      * @return array{0: int, 1: Member}|null Null si ya se respondió el error
      */
@@ -211,8 +216,8 @@ final class ProfileController extends BaseController
         }
 
         $viewerId = (int) $this->auth->userId();
-        if ($viewerId !== $member->id) {
-            $response->json(['success' => false, 'error' => 'Solo puedes hacer esto en tu propio perfil'], 403);
+        if (!$this->actions->canPostOnWall($viewerId, $member->id)) {
+            $response->json(['success' => false, 'error' => 'Este usuario no permite publicaciones en su muro'], 403);
             return null;
         }
 
@@ -228,7 +233,7 @@ final class ProfileController extends BaseController
     {
         $context = $this->shoutContext($request, $response);
         if ($context === null) return;
-        [$viewerId] = $context;
+        [$viewerId, $member] = $context;
 
         try {
             $attachments = ShoutRepository::normalizeAttachments($request->input('attachments', []));
@@ -259,7 +264,19 @@ final class ProfileController extends BaseController
             return;
         }
 
-        $id = $this->shouts->create($viewerId, $body, $attachments);
+        $isWallPost = $viewerId !== $member->id;
+        $id = $this->shouts->create($viewerId, $body, $attachments, $isWallPost ? $member->id : null);
+
+        if ($isWallPost) {
+            $this->notifications->notify(
+                $member->id,
+                $viewerId,
+                'wall_post',
+                'shout',
+                $id,
+                ['username' => $this->auth->user()->username]
+            );
+        }
 
         $response->json([
             'success' => true,
@@ -269,8 +286,8 @@ final class ProfileController extends BaseController
                 'created_at' => time(),
                 'attachments' => ShoutRepository::decodeAttachments($attachments),
             ],
-            // Conteos autoritativos: la vista los aplica sin recargar.
-            'counts' => $this->activity->countsByUser($viewerId, $viewerId),
+            // Conteos autoritativos del muro actual: la vista los aplica sin recargar.
+            'counts' => $this->activity->countsByUser($member->id, $viewerId),
         ]);
     }
 
@@ -343,9 +360,15 @@ final class ProfileController extends BaseController
         return [$viewerId, $shout, $isMod];
     }
 
-    private function canManageShout(int $viewerId, array $shout, bool $isMod): bool
+    /** El autor solo edita/borra su shout si su rol tiene el permiso granular; el moderador siempre puede. */
+    private function canEditShout(int $viewerId, array $shout, bool $isMod): bool
     {
-        return $isMod || $viewerId === $shout['userId'];
+        return $isMod || ($viewerId === $shout['userId'] && $this->auth->hasPermission('shout.edit_own'));
+    }
+
+    private function canDeleteShout(int $viewerId, array $shout, bool $isMod): bool
+    {
+        return $isMod || ($viewerId === $shout['userId'] && $this->auth->hasPermission('shout.delete_own'));
     }
 
     /** Reacción (corazón) sobre un shout: alterna la del visitante. */
@@ -450,8 +473,11 @@ final class ProfileController extends BaseController
         if ($context === null) return;
         [$viewerId, $shout, $isMod] = $context;
 
-        if (!$this->canManageShout($viewerId, $shout, $isMod)) {
-            $response->json(['success' => false, 'error' => 'Solo el autor o un moderador pueden editar este shout'], 403);
+        if (!$this->canEditShout($viewerId, $shout, $isMod)) {
+            $error = $viewerId === $shout['userId']
+                ? 'Tu rol no tiene permiso para editar shouts'
+                : 'Solo el autor o un moderador pueden editar este shout';
+            $response->json(['success' => false, 'error' => $error], 403);
             return;
         }
 
@@ -480,8 +506,11 @@ final class ProfileController extends BaseController
         if ($context === null) return;
         [$viewerId, $shout, $isMod] = $context;
 
-        if (!$this->canManageShout($viewerId, $shout, $isMod)) {
-            $response->json(['success' => false, 'error' => 'Solo el autor o un moderador pueden borrar este shout'], 403);
+        if (!$this->canDeleteShout($viewerId, $shout, $isMod)) {
+            $error = $viewerId === $shout['userId']
+                ? 'Tu rol no tiene permiso para borrar shouts'
+                : 'Solo el autor o un moderador pueden borrar este shout';
+            $response->json(['success' => false, 'error' => $error], 403);
             return;
         }
 
@@ -588,7 +617,9 @@ final class ProfileController extends BaseController
                 $tag,
                 20,
                 $viewerId,
-                $this->auth->hasPermission('mod')
+                $this->auth->hasPermission('mod'),
+                $this->auth->hasPermission('shout.edit_own'),
+                $this->auth->hasPermission('shout.delete_own')
             ),
             'reportReasons' => $this->actions->getReportReasons(),
         ]);

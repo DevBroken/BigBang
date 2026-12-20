@@ -117,6 +117,8 @@
             { id: 'comment.edit_own', label: 'Editar Propios', group: 'Comentarios' },
             { id: 'comment.delete_own', label: 'Eliminar Propios', group: 'Comentarios' },
             { id: 'comment.delete_any', label: 'Eliminar Cualquiera', group: 'Comentarios' },
+            { id: 'shout.edit_own', label: 'Editar Propios', group: 'Shouts' },
+            { id: 'shout.delete_own', label: 'Eliminar Propios', group: 'Shouts' },
             { id: 'user.view', label: 'Ver Perfiles', group: 'Usuarios' },
             { id: 'user.edit_own', label: 'Editar Perfil', group: 'Usuarios' },
         ];

@@ -134,7 +134,7 @@ final class MemberRepository
 
         $allowedFields = [
             'bio', 'website', 'location', 'gender', 'country_code', 'birthdate', 'signature',
-            'privacy_profile', 'privacy_posts', 'privacy_comments', 'privacy_messages',
+            'privacy_profile', 'privacy_posts', 'privacy_comments', 'privacy_messages', 'privacy_wall',
             'two_factor_enabled', 'two_factor_secret', 'two_factor_backup_codes',
             'notification_prefs', 'theme_preference',
         ];
@@ -157,16 +157,35 @@ final class MemberRepository
 
         $existing = $this->getConfig($id);
 
-        if ($existing === null) {
-            $configData['user_id'] = $id;
-            $this->db->insert('member_config', $configData);
-        } else {
-            $this->db->update(
-                'member_config',
-                $configData,
-                'user_id = :uid',
-                ['uid' => $id]
-            );
+        try {
+            if ($existing === null) {
+                $configData['user_id'] = $id;
+                $this->db->insert('member_config', $configData);
+            } else {
+                $this->db->update(
+                    'member_config',
+                    $configData,
+                    'user_id = :uid',
+                    ['uid' => $id]
+                );
+            }
+        } catch (\Throwable $e) {
+            // Sin la migración 047 la columna privacy_wall no existe:
+            // se guarda todo lo demás y esa preferencia queda en su default.
+            if (!isset($configData['privacy_wall'])) {
+                throw $e;
+            }
+            unset($configData['privacy_wall']);
+            if ($existing === null) {
+                $this->db->insert('member_config', $configData);
+            } else {
+                $this->db->update(
+                    'member_config',
+                    $configData,
+                    'user_id = :uid',
+                    ['uid' => $id]
+                );
+            }
         }
     }
 
@@ -423,36 +442,44 @@ final class MemberRepository
 
     public function findWithConfig(int $id): ?Member
     {
-        $row = $this->db->fetch(
-            "SELECT m.*, mc.avatar, mc.cover, mc.bio, mc.website, mc.location,
-                    mc.gender, mc.country_code, mc.birthdate, mc.signature, mc.social_links,
-                    mc.privacy_profile, mc.privacy_posts, mc.privacy_comments, mc.privacy_messages,
-                    mc.two_factor_enabled, mc.two_factor_secret, mc.two_factor_backup_codes,
-                    mc.notification_prefs, mc.theme_preference
-             FROM @members m
-             LEFT JOIN @member_config mc ON mc.user_id = m.id
-             WHERE m.id = :id",
-            ['id' => $id]
-        );
+        $row = $this->fetchWithConfigRow('m.id = :id', ['id' => $id]);
 
         return $row ? $this->hydrateWithConfig($row) : null;
     }
 
     public function findByUsernameWithConfig(string $username): ?Member
     {
-        $row = $this->db->fetch(
+        $row = $this->fetchWithConfigRow('m.username = :username', ['username' => $username]);
+
+        return $row ? $this->hydrateWithConfig($row) : null;
+    }
+
+    /**
+     * Fila de miembro + config. Si falta la migración 047 (columna
+     * privacy_wall), reintenta sin esa columna: el resto del sitio —
+     * incluido /upgrade.php, que carga al usuario para autorizar — debe
+     * poder correr antes de migrar.
+     */
+    private function fetchWithConfigRow(string $where, array $params): ?array
+    {
+        $select = static fn (bool $withWall): string => sprintf(
             "SELECT m.*, mc.avatar, mc.cover, mc.bio, mc.website, mc.location,
                     mc.gender, mc.country_code, mc.birthdate, mc.signature, mc.social_links,
-                    mc.privacy_profile, mc.privacy_posts, mc.privacy_comments, mc.privacy_messages,
+                    mc.privacy_profile, mc.privacy_posts, mc.privacy_comments, mc.privacy_messages%s,
                     mc.two_factor_enabled, mc.two_factor_secret, mc.two_factor_backup_codes,
                     mc.notification_prefs, mc.theme_preference
              FROM @members m
              LEFT JOIN @member_config mc ON mc.user_id = m.id
-             WHERE m.username = :username",
-            ['username' => $username]
+             WHERE %s",
+            $withWall ? ', mc.privacy_wall' : '',
+            $where
         );
 
-        return $row ? $this->hydrateWithConfig($row) : null;
+        try {
+            return $this->db->fetch($select(true), $params);
+        } catch (\Throwable) {
+            return $this->db->fetch($select(false), $params);
+        }
     }
 
     private function hydrate(array $row): Member
@@ -503,6 +530,7 @@ final class MemberRepository
         $member->privacyPosts = $row['privacy_posts'] ?? 'public';
         $member->privacyComments = $row['privacy_comments'] ?? 'public';
         $member->privacyMessages = $row['privacy_messages'] ?? 'everyone';
+        $member->privacyWall = $row['privacy_wall'] ?? 'everyone';
         $member->twoFactorEnabled = (bool) ($row['two_factor_enabled'] ?? 0);
         $member->twoFactorSecret = $row['two_factor_secret'] ?? null;
         $member->twoFactorBackupCodes = $row['two_factor_backup_codes'] ?? null;

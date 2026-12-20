@@ -150,6 +150,42 @@
                     </div>
                 </div>
 
+                <div class="settings-row">
+                    <label class="settings-row-label">Publicaciones en tu muro</label>
+                    <div class="settings-row-content">
+                        <div style="display:flex; flex-direction:column; gap: var(--spacing-sm);">
+                            <label class="settings-privacy-option">
+                                <input type="radio" name="privacy_wall" value="everyone" {if ($user.privacyWall|default:'everyone') == 'everyone'}checked{/if}>
+                                <div>
+                                    <div class="settings-toggle-label">Todos</div>
+                                    <div class="settings-toggle-desc">Cualquier usuario puede publicar en tu muro</div>
+                                </div>
+                            </label>
+                            <label class="settings-privacy-option">
+                                <input type="radio" name="privacy_wall" value="followers" {if ($user.privacyWall|default:'everyone') == 'followers'}checked{/if}>
+                                <div>
+                                    <div class="settings-toggle-label">Solo seguidores</div>
+                                    <div class="settings-toggle-desc">Solo quienes te siguen pueden publicar en tu muro</div>
+                                </div>
+                            </label>
+                            <label class="settings-privacy-option">
+                                <input type="radio" name="privacy_wall" value="following" {if ($user.privacyWall|default:'everyone') == 'following'}checked{/if}>
+                                <div>
+                                    <div class="settings-toggle-label">Solo a quienes sigo</div>
+                                    <div class="settings-toggle-desc">Solo las cuentas que tú sigues pueden publicar en tu muro</div>
+                                </div>
+                            </label>
+                            <label class="settings-privacy-option">
+                                <input type="radio" name="privacy_wall" value="nobody" {if ($user.privacyWall|default:'everyone') == 'nobody'}checked{/if}>
+                                <div>
+                                    <div class="settings-toggle-label">Nadie</div>
+                                    <div class="settings-toggle-desc">Solo tú puedes publicar en tu muro</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Guardar cambios</button>
                 </div>

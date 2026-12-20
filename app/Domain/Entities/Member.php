@@ -58,6 +58,7 @@ final class Member extends Entity
     public string $privacyPosts = 'public';
     public string $privacyComments = 'public';
     public string $privacyMessages = 'everyone';
+    public string $privacyWall = 'everyone';
     public bool $twoFactorEnabled = false;
     public ?string $twoFactorSecret = null;
     public ?string $twoFactorBackupCodes = null;

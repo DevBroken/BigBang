@@ -10,7 +10,7 @@
     {if !empty($shouts)}
         <ul class="profile-timeline-list hashtag-timeline">
             {foreach from=$shouts item=shout}
-                <li class="profile-timeline-item profile-timeline-item--shout{if $shout.isHidden} is-hidden{/if}" id="shout-{$shout.id}">
+                <li class="profile-timeline-item profile-timeline-item--shout{if $shout.isHidden} is-hidden{if $admin_can.staff|default:false} is-hidden-staff{/if}{/if}" id="shout-{$shout.id}">
                     <span class="profile-timeline-icon profile-timeline-icon--shout" aria-hidden="true">
                         <i class="icon-megaphone"></i>
                     </span>

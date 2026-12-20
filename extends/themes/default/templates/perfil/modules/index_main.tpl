@@ -3,19 +3,26 @@
     {assign var='activityCounts' value=$activity_counts|default:[]}
     <section class="profile-activity" aria-labelledby="profile-activity-title"
              data-logged-in="{if !empty($user)}1{else}0{/if}"
+             data-can-edit-own-shout="{if $canEditOwnShout|default:false}1{else}0{/if}"
+             data-can-delete-own-shout="{if $canDeleteOwnShout|default:false}1{else}0{/if}"
              data-own-profile="{if $isOwnProfile|default:false}1{else}0{/if}">
         <h2 class="section-title" id="profile-activity-title">Actividad</h2>
 
-        {if $isOwnProfile|default:false}
+        {if $isOwnProfile|default:false || $canPostOnWall|default:false}
             <form id="shout-form" class="profile-shout-composer" data-username="{$profile.username}" method="post" action="/perfil/{$profile.username}/shout">
                 <div class="profile-shout-composer-row">
                     <picture class="profile-shout-avatar">
-                        <source srcset="{$profile.avatarFallback}" type="image/png">
-                        <img src="{$profile.avatarUrl}" alt="" aria-hidden="true">
+                        {if $isOwnProfile|default:false}
+                            <source srcset="{$profile.avatarFallback}" type="image/png">
+                            <img src="{$profile.avatarUrl}" alt="" aria-hidden="true">
+                        {else}
+                            <source srcset="{$user.avatarFallback|default:$profile.avatarFallback}" type="image/png">
+                            <img src="{$user.avatarUrl|default:$profile.avatarUrl}" alt="" aria-hidden="true">
+                        {/if}
                     </picture>
-                    <label class="sr-only" for="shout-body">¿Qué estás pensando?</label>
+                    <label class="sr-only" for="shout-body">{if $isOwnProfile|default:false}¿Qué estás pensando?{else}Escribí en el muro de {$profile.username}{/if}</label>
                     <textarea id="shout-body" name="body" rows="2" maxlength="280"
-                              placeholder="¿Qué estás pensando? Usa #hashtags para sumarte a un tema" required></textarea>
+                              placeholder="{if $isOwnProfile|default:false}¿Qué estás pensando? Usa #hashtags para sumarte a un tema{else}Escribí algo en el muro de {$profile.username}{/if}" required></textarea>
                 </div>
                 <div class="profile-shout-composer-actions">
                     <span class="profile-shout-tools" role="group" aria-label="Adjuntar al shout">
@@ -113,13 +120,17 @@
                     <p class="profile-timeline-day">{$group.label}</p>
                     <ul class="profile-timeline-list">
                         {foreach from=$group.items item=item}
-                            <li class="profile-timeline-item profile-timeline-item--{$item.type}{if $item.type == 'shout' && $item.isHidden} is-hidden{/if}"{if $item.type == 'shout'} id="shout-{$item.sourceId}"{/if}>
+                            <li class="profile-timeline-item profile-timeline-item--{$item.type}{if $item.type == 'shout' && $item.isHidden} is-hidden{if $admin_can.staff|default:false} is-hidden-staff{/if}{/if}"{if $item.type == 'shout'} id="shout-{$item.sourceId}"{/if}>
                                 <span class="profile-timeline-icon profile-timeline-icon--{$item.type}" aria-hidden="true">
                                     <i class="{$item.icon}"></i>
                                 </span>
                                 <div class="profile-timeline-body">
                                     <p class="profile-timeline-text">
-                                        {$item.action}
+                                        {if $item.type == 'shout' && !empty($item.shoutAuthorUsername)}
+                                            <a href="/perfil/{$item.shoutAuthorUsername|escape:'html'}" class="profile-timeline-link">{$item.shoutAuthorUsername|escape:'html'}</a> escribió en este muro
+                                        {else}
+                                            {$item.action}
+                                        {/if}
                                         {if $item.type != 'shout'}
                                             {if $item.pointsGiven !== null}
                                                 <strong class="profile-timeline-points">{if $item.pointsGiven > 0}+{/if}{$item.pointsGiven}</strong>

@@ -126,6 +126,40 @@ final class ProfileActionRepository
         return true;
     }
 
+    /**
+     * ¿Puede $viewerId publicar un shout en el muro de $ownerId?
+     * Respeta privacy_wall del dueño: everyone, followers (quienes lo
+     * siguen), following (a quienes el dueño sigue) o nobody. El propio
+     * dueño siempre puede; los bloqueos cortan el permiso. Sin la columna
+     * (sin migrar) se asume 'everyone', el default de la migración.
+     */
+    public function canPostOnWall(int $viewerId, int $ownerId): bool
+    {
+        if ($viewerId === $ownerId) {
+            return true;
+        }
+        if ($viewerId <= 0 || $this->hasBlockBetween($viewerId, $ownerId)) {
+            return false;
+        }
+
+        try {
+            $row = $this->db->fetch(
+                'SELECT privacy_wall FROM @member_config WHERE user_id = :uid LIMIT 1',
+                ['uid' => $ownerId]
+            );
+        } catch (\Throwable) {
+            return true;
+        }
+        $pref = $row['privacy_wall'] ?? 'everyone';
+
+        return match ($pref) {
+            'nobody' => false,
+            'followers' => $this->isFollowing($viewerId, $ownerId),
+            'following' => $this->isFollowing($ownerId, $viewerId),
+            default => true,
+        };
+    }
+
     // --- Mensajes privados ---
 
     /**

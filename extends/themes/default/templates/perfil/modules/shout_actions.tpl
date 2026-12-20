@@ -32,6 +32,8 @@
                     aria-expanded="false" title="Editar" aria-label="Editar este shout">
                 <i class="icon-pencil" aria-hidden="true"></i>
             </button>
+        {/if}
+        {if $item.canDelete}
             <button type="button" class="profile-shout-action" data-shout-action="delete"
                     title="Borrar" aria-label="Borrar este shout">
                 <i class="icon-trash-2" aria-hidden="true"></i>

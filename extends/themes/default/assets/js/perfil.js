@@ -527,10 +527,17 @@ $.ready(function () {
                 commentBtn,
                 makeButton('share', 'icon-share-2', 'Compartir'),
                 makeButton('report', 'icon-flag', 'Denunciar'),
-                spacer,
-                makeButton('edit', 'icon-pencil', 'Editar'),
-                makeButton('delete', 'icon-trash-2', 'Borrar')
+                spacer
             );
+            // Permisos granulares del rol (el servidor igual los exige al guardar).
+            const activitySection = document.querySelector('.profile-activity');
+            const sectionData = activitySection ? activitySection.dataset : {};
+            if (sectionData.canEditOwnShout !== '0') {
+                row.appendChild(makeButton('edit', 'icon-pencil', 'Editar'));
+            }
+            if (sectionData.canDeleteOwnShout !== '0') {
+                row.appendChild(makeButton('delete', 'icon-trash-2', 'Borrar'));
+            }
             wrap.appendChild(row);
 
             const editForm = document.createElement('form');
@@ -654,7 +661,9 @@ $.ready(function () {
 
             const text = document.createElement('p');
             text.className = 'profile-timeline-text';
-            text.textContent = 'Publicó un shout ';
+            const activitySection = document.querySelector('.profile-activity');
+            const isOwnSection = !activitySection || activitySection.dataset.ownProfile !== '0';
+            text.textContent = isOwnSection ? 'Publicó un shout ' : 'Escribió en este muro ';
             const time = document.createElement('span');
             time.className = 'profile-timeline-time';
             time.textContent = '· ahora mismo';
@@ -1045,7 +1054,11 @@ $.ready(function () {
             if (!requireShoutLogin()) return;
             const willHide = !(itemEl && itemEl.classList.contains('is-hidden'));
             actionRequest('/shouts/' + id + '/hide', { hidden: willHide ? 1 : 0 }, function (res) {
-                if (itemEl) itemEl.classList.toggle('is-hidden', res.hidden === true);
+                if (itemEl) {
+                    // La acción de ocultar solo la ve staff: lleva también la clase translúcida.
+                    itemEl.classList.toggle('is-hidden', res.hidden === true);
+                    itemEl.classList.toggle('is-hidden-staff', res.hidden === true);
+                }
                 const row = wrap.querySelector('.profile-shout-action-row');
                 let badge = wrap.querySelector('.profile-shout-hidden-badge');
                 if (res.hidden && !badge && row) {

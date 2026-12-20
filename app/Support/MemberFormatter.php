@@ -63,6 +63,7 @@ final class MemberFormatter
             'privacyPosts' => $member->privacyPosts,
             'privacyComments' => $member->privacyComments,
             'privacyMessages' => $member->privacyMessages,
+            'privacyWall' => $member->privacyWall,
             'twoFactorEnabled' => $member->twoFactorEnabled,
             'notificationPrefs' => $member->notificationPrefs,
             'themePreference' => $member->themePreference ?? null,

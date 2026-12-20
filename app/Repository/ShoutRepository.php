@@ -45,18 +45,28 @@ final class ShoutRepository
     /**
      * @param array<int, array{type?: mixed, url?: mixed}> $attachments Adjuntos ya válidos (se revalidan)
      */
-    public function create(int $userId, string $body, array $attachments = []): int
+    public function create(int $userId, string $body, array $attachments = [], ?int $wallUserId = null): int
     {
         $normalized = self::normalizeAttachments($attachments);
-
-        return $this->db->insert('shouts', [
+        $data = [
             'user_id' => $userId,
             'body' => trim($body),
             'attachments' => $normalized === []
                 ? null
                 : json_encode($normalized, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
             'created_at' => time(),
-        ]);
+        ];
+        // Muro ajeno (migración 047); sin migrar, la columna no existe.
+        if ($wallUserId !== null && $wallUserId !== $userId) {
+            $data['wall_user_id'] = $wallUserId;
+        }
+
+        try {
+            return $this->db->insert('shouts', $data);
+        } catch (\Throwable) {
+            unset($data['wall_user_id']);
+            return $this->db->insert('shouts', $data);
+        }
     }
 
     /**
@@ -149,7 +159,7 @@ final class ShoutRepository
      *
      * @return array<int, array<string, mixed>> Filas listas para la vista
      */
-    public function byHashtag(string $tag, int $limit = 20, int $viewerId = 0, bool $viewerIsMod = false): array
+    public function byHashtag(string $tag, int $limit = 20, int $viewerId = 0, bool $viewerIsMod = false, bool $viewerCanEditOwn = true, bool $viewerCanDeleteOwn = true): array
     {
         $tag = self::normalizeHashtag($tag);
         if ($tag === '') {
@@ -195,7 +205,7 @@ final class ShoutRepository
         }
         $shareds = $this->sharedOriginals($sharedIds);
 
-        return array_map(static function (array $row) use ($counts, $shareds, $viewerId, $viewerIsMod): array {
+        return array_map(static function (array $row) use ($counts, $shareds, $viewerId, $viewerIsMod, $viewerCanEditOwn, $viewerCanDeleteOwn): array {
             $id = (int) ($row['id'] ?? 0);
             $authorId = (int) ($row['user_id'] ?? 0);
             $interaction = $counts[$id] ?? ['reactions' => 0, 'reacted' => false, 'comments' => 0];
@@ -213,7 +223,8 @@ final class ShoutRepository
                 'reactionsCount' => $interaction['reactions'],
                 'reactedByViewer' => $interaction['reacted'],
                 'commentsCount' => $interaction['comments'],
-                'canEdit' => $viewerIsMod || ($viewerId > 0 && $viewerId === $authorId),
+                'canEdit' => $viewerIsMod || ($viewerCanEditOwn && $viewerId > 0 && $viewerId === $authorId),
+                'canDelete' => $viewerIsMod || ($viewerCanDeleteOwn && $viewerId > 0 && $viewerId === $authorId),
                 'canModerate' => $viewerIsMod,
                 'sharedId' => $sharedId,
                 'shared' => $canSeeShared ? $shared : null,

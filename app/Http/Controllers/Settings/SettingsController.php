@@ -509,12 +509,15 @@ final class SettingsController extends BaseController
             ? $request->input('privacy_comments') : 'public';
         $privacyMessages = in_array($request->input('privacy_messages', 'everyone'), ['everyone', 'followers', 'nobody'], true)
             ? $request->input('privacy_messages') : 'everyone';
+        $privacyWall = in_array($request->input('privacy_wall', 'everyone'), ['everyone', 'followers', 'following', 'nobody'], true)
+            ? $request->input('privacy_wall') : 'everyone';
 
         $this->members->updateConfig($user->id, [
             'privacy_profile' => $privacyProfile,
             'privacy_posts' => $privacyPosts,
             'privacy_comments' => $privacyComments,
             'privacy_messages' => $privacyMessages,
+            'privacy_wall' => $privacyWall,
         ]);
 
         $this->render($response, 'settings/privacy', [

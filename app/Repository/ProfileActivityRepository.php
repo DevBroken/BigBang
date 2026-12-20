@@ -98,7 +98,7 @@ final class ProfileActivityRepository
      *
      * @return array<int, array<string, mixed>> Filas ya hidratadas para la vista
      */
-    public function getByUser(int $userId, ?string $filter, int $limit = 12, int $viewerId = 0, bool $viewerIsMod = false): array
+    public function getByUser(int $userId, ?string $filter, int $limit = 12, int $viewerId = 0, bool $viewerIsMod = false, bool $viewerCanEditOwn = true, bool $viewerCanDeleteOwn = true): array
     {
         $sources = self::FILTER_SOURCES[self::normalizeFilter($filter)] ?? [];
 
@@ -130,7 +130,7 @@ final class ProfileActivityRepository
         }
 
         $items = array_map(
-            fn (array $row): array => $this->hydrate($row, $viewerId, $viewerIsMod, $userId),
+            fn (array $row): array => $this->hydrate($row, $viewerId, $viewerIsMod, $userId, $viewerCanEditOwn, $viewerCanDeleteOwn),
             $rows
         );
 
@@ -206,11 +206,11 @@ final class ProfileActivityRepository
      *
      * @return array<int, array{label: string, items: array<int, array<string, mixed>>}>
      */
-    public function getGroupedByUser(int $userId, ?string $filter, int $limit = 12, int $viewerId = 0, bool $viewerIsMod = false): array
+    public function getGroupedByUser(int $userId, ?string $filter, int $limit = 12, int $viewerId = 0, bool $viewerIsMod = false, bool $viewerCanEditOwn = true, bool $viewerCanDeleteOwn = true): array
     {
         $groups = [];
 
-        foreach ($this->getByUser($userId, $filter, $limit, $viewerId, $viewerIsMod) as $item) {
+        foreach ($this->getByUser($userId, $filter, $limit, $viewerId, $viewerIsMod, $viewerCanEditOwn, $viewerCanDeleteOwn) as $item) {
             $label = self::dayLabel((int) $item['createdAt']);
 
             if (!isset($groups[$label])) {
@@ -266,9 +266,10 @@ final class ProfileActivityRepository
     {
         try {
             $filter = $includeHidden ? '' : ' AND is_hidden = 0';
+            // Propios + publicados en el muro de este usuario (migración 047).
             $row = $this->db->fetch(
-                "SELECT COUNT(*) AS cnt FROM @shouts WHERE user_id = :c_uid_shout{$filter}",
-                ['c_uid_shout' => $userId]
+                "SELECT COUNT(*) AS cnt FROM @shouts WHERE (user_id = :c_uid_shout OR wall_user_id = :c_uid_wall){$filter}",
+                ['c_uid_shout' => $userId, 'c_uid_wall' => $userId]
             );
 
             return (int) ($row['cnt'] ?? 0);
@@ -297,6 +298,13 @@ final class ProfileActivityRepository
         $param = 'uid_' . $source;
         $params[$param] = $userId;
         $uid = ':' . $param;
+        // PDO nativo no admite repetir el mismo placeholder (muro ajeno) ni
+        // parámetros que la consulta no usa: solo se registra para shouts
+        // con columnas completas, que es donde se emite.
+        $uidWall = ':' . $param . '_wall';
+        if ($source === 'shout' && $fullShoutColumns) {
+            $params[$param . '_wall'] = $userId;
+        }
 
         $columns = "'{$source}' AS type, %s AS source_id, %s AS created_at,
                     %s AS post_title, %s AS post_slug, %s AS excerpt, %s AS body,
@@ -306,6 +314,9 @@ final class ProfileActivityRepository
         $shoutVisibility = (!$includeHiddenShouts && $fullShoutColumns) ? ' AND s.is_hidden = 0' : '';
 
         return match ($source) {
+            // Con columnas completas (≥042) se incluyen los shouts publicados
+            // en el muro de este usuario (≥047) y el autor real de cada uno;
+            // sin migrar del todo se degrada a los propios, como hasta ahora.
             'shout' => 'SELECT ' . sprintf(
                 $columns,
                 's.id', 's.created_at', 'NULL', 'NULL', 'NULL', 's.body',
@@ -313,8 +324,13 @@ final class ProfileActivityRepository
                 $fullShoutColumns ? 's.attachments' : 'NULL',
                 $fullShoutColumns ? 's.is_hidden' : '0',
                 $fullShoutColumns ? 's.shared_shout_id' : 'NULL'
-            ) . " FROM @shouts s
-                WHERE s.user_id = {$uid}{$shoutVisibility}",
+            ) . ($fullShoutColumns
+                ? ", s.user_id AS shout_author_id, ma.username AS shout_author_username
+                   FROM @shouts s
+                   LEFT JOIN @members ma ON ma.id = s.user_id
+                   WHERE (s.user_id = {$uid} OR s.wall_user_id = {$uidWall}){$shoutVisibility}"
+                : " FROM @shouts s
+                   WHERE s.user_id = {$uid}{$shoutVisibility}"),
             'post' => 'SELECT ' . sprintf(
                 $columns,
                 'p.id', 'p.created_at', 'p.title', 'p.slug', 'p.excerpt', 'p.body',
@@ -358,7 +374,7 @@ final class ProfileActivityRepository
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    private function hydrate(array $row, int $viewerId = 0, bool $viewerIsMod = false, int $profileUserId = 0): array
+    private function hydrate(array $row, int $viewerId = 0, bool $viewerIsMod = false, int $profileUserId = 0, bool $viewerCanEditOwn = true, bool $viewerCanDeleteOwn = true): array
     {
         $type = (string) ($row['type'] ?? 'post');
         $meta = self::TYPE_META[$type] ?? self::TYPE_META['post'];
@@ -367,6 +383,13 @@ final class ProfileActivityRepository
         $commentId = isset($row['comment_id']) ? (int) $row['comment_id'] : null;
         $excerpt = isset($row['excerpt']) && $row['excerpt'] !== '' ? (string) $row['excerpt'] : null;
         $body = isset($row['body']) && $row['body'] !== '' ? (string) $row['body'] : null;
+        // En un shout en muro ajeno el autor no es el dueño del perfil.
+        $shoutAuthorId = $type === 'shout' && isset($row['shout_author_id'])
+            ? (int) $row['shout_author_id']
+            : $profileUserId;
+        $shoutAuthorUsername = $type === 'shout' && $shoutAuthorId !== $profileUserId
+            ? (string) ($row['shout_author_username'] ?? '')
+            : '';
 
         return [
             'type' => $type,
@@ -393,7 +416,11 @@ final class ProfileActivityRepository
             'reactedByViewer' => false,
             'commentsCount' => 0,
             'canEdit' => $type === 'shout'
-                && ($viewerIsMod || ($viewerId > 0 && $viewerId === $profileUserId)),
+                && ($viewerIsMod || ($viewerCanEditOwn && $viewerId > 0 && $viewerId === $shoutAuthorId)),
+            'canDelete' => $type === 'shout'
+                && ($viewerIsMod || ($viewerCanDeleteOwn && $viewerId > 0 && $viewerId === $shoutAuthorId)),
+            'shoutAuthorId' => $shoutAuthorId,
+            'shoutAuthorUsername' => $shoutAuthorUsername,
             'canModerate' => $type === 'shout' && $viewerIsMod,
             'sharedId' => $type === 'shout' && !empty($row['shared_shout_id'])
                 ? (int) $row['shared_shout_id']
