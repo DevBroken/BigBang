@@ -27,29 +27,6 @@
     {/if}
 
     <div class="settings-content">
-        {*  Avatar  *}
-        <div class="settings-card">
-            <h2 class="settings-card-title">Avatar</h2>
-            <p class="settings-card-desc">Tu foto de perfil visible para otros usuarios.</p>
-
-            <div class="settings-avatar-section">
-                <div class="settings-avatar-preview">
-                    {if !empty($user.avatar)}
-                        <div class="avatar avatar-xl">
-                            <picture>
-                                <source srcset="/uploads/avatars/{$user.avatar}-120.webp" type="image/webp">
-                                <img src="/uploads/avatars/{$user.avatar}-120.png" alt="Avatar actual">
-                            </picture>
-                        </div>
-                    {else}
-                        <div class="avatar avatar-xl avatar-fallback">
-                            {$user.username|truncate:1:''|upper}
-                        </div>
-                    {/if}
-                </div>
-            </div>
-        </div>
-
         {*  Username  *}
         <div class="settings-card">
             <h2 class="settings-card-title">Nombre de usuario</h2>

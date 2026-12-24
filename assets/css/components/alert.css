@@ -12,6 +12,7 @@
     font-size: var(--font-size-base);
     line-height: var(--leading-normal);
     position: relative;
+    margin-bottom: var(--spacing-xl);
 }
 .alert-icon {
     flex-shrink: 0;

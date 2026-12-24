@@ -82,7 +82,7 @@
         {*  Avatar  *}
         <div class="settings-card">
             <h2 class="settings-card-title">Avatar</h2>
-            <p class="settings-card-desc">Tu foto de perfil. Se recomienda una imagen cuadrada (512×512px). Si la imagen no es cuadrada, podrás recortarla antes de subirla.</p>
+            <p class="settings-card-desc">Tu foto de perfil, visible junto a tus publicaciones. Se recomienda una imagen cuadrada (512×512px); si la tuya no lo es, podrás recortarla antes de subirla.</p>
 
             <div class="settings-avatar-section">
                 <div class="settings-avatar-preview">

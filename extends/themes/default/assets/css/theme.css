@@ -2201,6 +2201,7 @@ a {
    font-size: var(--font-size-base);
    line-height: var(--leading-normal);
    position: relative;
+   margin-bottom: var(--spacing-xl);
    &.alert-icon {
       flex-shrink: 0;
       width: 18px;
@@ -2217,7 +2218,7 @@ a {
       color: currentColor;
       text-wrap: balance;
    }
-   &.alert-message {
+   & .alert-message {
       margin: 0;
       opacity: 0.95;
    }
