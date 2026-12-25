@@ -60,6 +60,20 @@ final class LocalPhotoStorage implements PhotoStorageInterface
         return '/uploads/photos/' . ltrim($path, '/');
     }
 
+    public function read(string $path, ?array $meta = null): ?string
+    {
+        $base = realpath($this->basePath . '/storage/uploads/photos');
+        $file = realpath($this->basePath . '/storage/uploads/photos/' . $path);
+
+        if ($base === false || $file === false || !str_starts_with($file, $base . DIRECTORY_SEPARATOR) || !is_file($file)) {
+            return null;
+        }
+
+        $contents = @file_get_contents($file);
+
+        return $contents === false ? null : $contents;
+    }
+
     public function delete(string $path, ?array $meta = null): bool
     {
         $base = realpath($this->basePath . '/storage/uploads/photos');

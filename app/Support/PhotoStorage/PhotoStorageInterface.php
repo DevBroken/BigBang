@@ -30,6 +30,14 @@ interface PhotoStorageInterface
     public function url(string $path, ?array $meta = null): string;
 
     /**
+     * Contenido binario de la imagen almacenada (para servirla desde el
+     * controlador sin exponer la URL directa del almacenamiento).
+     *
+     * @param array<string, mixed>|null $meta
+     */
+    public function read(string $path, ?array $meta = null): ?string;
+
+    /**
      * @param array<string, mixed>|null $meta
      */
     public function delete(string $path, ?array $meta = null): bool;

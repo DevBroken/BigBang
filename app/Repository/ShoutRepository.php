@@ -477,7 +477,7 @@ final class ShoutRepository
     /**
      * Denuncia un shout en la tabla `reports` compartida (tipo «shout»).
      */
-    public function reportShout(int $reporterId, int $shoutId, string $reasonSlug, string $description): bool
+    public function reportShout(int $reporterId, int $shoutId, string $reasonSlug, string $description): int
     {
         $targetType = $this->db->fetch(
             "SELECT id FROM @report_target_types WHERE slug = 'shout' LIMIT 1"
@@ -488,10 +488,10 @@ final class ShoutRepository
         );
 
         if ($targetType === null || $reason === null) {
-            return false;
+            return 0;
         }
 
-        $this->db->insert('reports', [
+        return $this->db->insert('reports', [
             'reporter_id' => $reporterId,
             'target_type_id' => (int) $targetType['id'],
             'target_id' => $shoutId,
@@ -499,8 +499,6 @@ final class ShoutRepository
             'description' => $description !== '' ? $description : null,
             'status' => 'pending',
         ]);
-
-        return true;
     }
 
     public static function timeAgo(int $timestamp): string

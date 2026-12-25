@@ -98,6 +98,17 @@ final class NotificationService
     }
 
     /**
+     * Avisa de una denuncia nueva a todo el personal con permiso de
+     * moderación (admin.reports), enlazando a la sección del panel.
+     *
+     * @param int[] $staffIds
+     */
+    public function notifyReportCreated(array $staffIds, int $reportId, int $fromUserId): void
+    {
+        $this->broadcastToUsers($staffIds, $fromUserId, 'report_created', 'report', $reportId);
+    }
+
+    /**
      * Send a system notification to a user.
      */
     public function systemNotify(int $userId, string $type, string $text): int

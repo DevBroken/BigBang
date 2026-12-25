@@ -88,7 +88,8 @@ final class PhotoServiceTest extends TestCase
         self::assertNotNull($result['photo']);
         self::assertSame(42, $result['photo']->id);
         self::assertMatchesRegularExpression('#^\d{4}/\d{2}/[a-f0-9]{32}\.png$#', $result['photo']->path);
-        self::assertStringStartsWith('/uploads/photos/', $this->service->url($result['photo']));
+        // La URL pública pasa por el controlador (imagen protegida fuera de la galería).
+        self::assertSame('/fotos/42/imagen', $this->service->url($result['photo']));
         self::assertFileExists($this->base . '/storage/uploads/photos/' . $result['photo']->path);
     }
 

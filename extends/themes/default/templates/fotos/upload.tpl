@@ -35,6 +35,7 @@
             {include file="forms.tpl" type="file" name="image" label="Archivo de imagen" accept="image/jpeg,image/png,image/gif,image/webp" required=true}
             {include file="forms.tpl" type="text" name="title" label="Título" placeholder="Ej.: Atardecer en la costa"}
             {include file="forms.tpl" type="textarea" name="description" label="Descripción (opcional)" rows=4 placeholder="Contá algo sobre esta foto"}
+            {include file="forms.tpl" type="checkbox" name="allow_downloads" label="" checkbox_label="Permitir que otros usuarios descarguen esta foto" help="Si no lo marcás, la foto solo se podrá ver dentro de la galería: el enlace directo a la imagen mostrará una imagen genérica."}
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary"><i class="icon-upload"></i> Publicar foto</button>
             </div>

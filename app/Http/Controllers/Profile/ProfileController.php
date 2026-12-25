@@ -29,6 +29,7 @@ use App\Repository\CommentRepository;
 use App\Repository\MemberRepository;
 use App\Repository\ProfileActionRepository;
 use App\Repository\ProfileActivityRepository;
+use App\Repository\RoleRepository;
 use App\Repository\ShoutRepository;
 use App\Support\Csrf;
 use App\Support\ErrorHandler;
@@ -53,6 +54,7 @@ final class ProfileController extends BaseController
     private ShoutRepository $shouts;
     private PhotoService $photoService;
     private PhotoStorageFactory $photoStorage;
+    private RoleRepository $roles;
 
     public function __construct(
         AuthService $auth,
@@ -68,7 +70,8 @@ final class ProfileController extends BaseController
         ProfileActivityRepository $activity,
         ShoutRepository $shouts,
         PhotoService $photoService,
-        PhotoStorageFactory $photoStorage
+        PhotoStorageFactory $photoStorage,
+        RoleRepository $roles
     ) {
         parent::__construct($auth);
         $this->members = $members;
@@ -84,6 +87,15 @@ final class ProfileController extends BaseController
         $this->shouts = $shouts;
         $this->photoService = $photoService;
         $this->photoStorage = $photoStorage;
+        $this->roles = $roles;
+    }
+
+    private function notifyStaffReport(int $reportId, int $reporterId): void
+    {
+        if ($reportId > 0) {
+            $staffIds = $this->roles->userIdsWithPermission('admin.reports');
+            $this->notifications->notifyReportCreated($staffIds, $reportId, $reporterId);
+        }
     }
 
     private function memberToArray($member): array
@@ -451,12 +463,14 @@ final class ProfileController extends BaseController
             return;
         }
 
-        $ok = $this->shouts->reportShout(
+        $reportId = $this->shouts->reportShout(
             $viewerId,
             $shout['id'],
             trim((string) $request->input('reason', '')),
             $description
         );
+        $this->notifyStaffReport($reportId, $viewerId);
+        $ok = $reportId > 0;
 
         $response->json(
             $ok
@@ -750,7 +764,9 @@ final class ProfileController extends BaseController
             return;
         }
 
-        $ok = $this->actions->reportUser($viewerId, $member->id, $reason, $description);
+        $reportId = $this->actions->reportUser($viewerId, $member->id, $reason, $description);
+        $this->notifyStaffReport($reportId, $viewerId);
+        $ok = $reportId > 0;
         $response->json(
             $ok ? ['success' => true] : ['success' => false, 'error' => 'No se pudo enviar el reporte'],
             $ok ? 200 : 500

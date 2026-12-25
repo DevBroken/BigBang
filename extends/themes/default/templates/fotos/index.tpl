@@ -52,6 +52,8 @@
                     <a href="/fotos/{$item.photo.id}" class="photo-card-title">{$item.photo.title|escape:'html'}</a>
                     <div class="photo-card-meta">
                         <span class="photo-author">{if $item.photo.author_name}{$item.photo.author_name|escape:'html'}{else}Anónimo{/if}</span>
+                        <span class="photo-count"><i class="icon-star" aria-hidden="true"></i> {$item.photo.votes_count}</span>
+                        <span class="photo-count"><i class="icon-message-circle" aria-hidden="true"></i> {$item.photo.comments_count}</span>
                         <span class="photo-count"><i class="icon-heart" aria-hidden="true"></i> {$item.photo.favorites_count}</span>
                     </div>
                 </div>

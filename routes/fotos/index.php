@@ -45,8 +45,29 @@ $router->middleware('GET', '/fotos/favoritos', $requireSession);
 $router->get('/fotos/{id}', [PhotoController::class, 'show']);
 $router->middleware('GET', '/fotos/{id}', $requireSession);
 
+$router->get('/fotos/{id}/imagen', [PhotoController::class, 'image']);
+$router->middleware('GET', '/fotos/{id}/imagen', $requireSession);
+
+$router->get('/fotos/{id}/descargar', [PhotoController::class, 'download']);
+$router->middleware('GET', '/fotos/{id}/descargar', $requireSession);
+
 $router->post('/fotos/{id}/favorito', [PhotoController::class, 'toggleFavorite']);
 $router->middleware('POST', '/fotos/{id}/favorito', $requireSession);
+
+$router->post('/fotos/{id}/votar', [PhotoController::class, 'toggleVote']);
+$router->middleware('POST', '/fotos/{id}/votar', $requireSession);
+
+$router->post('/fotos/{id}/comentarios', [PhotoController::class, 'storeComment']);
+$router->middleware('POST', '/fotos/{id}/comentarios', $requireSession);
+
+$router->post('/fotos/{id}/denunciar', [PhotoController::class, 'reportPhoto']);
+$router->middleware('POST', '/fotos/{id}/denunciar', $requireSession);
+
+$router->get('/fotos/{id}/editar', [PhotoController::class, 'editForm']);
+$router->middleware('GET', '/fotos/{id}/editar', $requireSession);
+
+$router->post('/fotos/{id}/editar', [PhotoController::class, 'update']);
+$router->middleware('POST', '/fotos/{id}/editar', $requireSession);
 
 $router->post('/fotos/{id}/eliminar', [PhotoController::class, 'destroy']);
 $router->middleware('POST', '/fotos/{id}/eliminar', $requireSession);

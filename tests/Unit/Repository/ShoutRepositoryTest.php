@@ -269,7 +269,7 @@ final class ShoutRepositoryTest extends TestCase
             }
         );
 
-        self::assertTrue((new ShoutRepository($db))->reportShout(7, 9, 'spam', 'detalle'));
+        self::assertSame(21, (new ShoutRepository($db))->reportShout(7, 9, 'spam', 'detalle'));
 
         self::assertSame('reports', $inserted['table']);
         self::assertSame(5, $inserted['data']['target_type_id']);

@@ -312,9 +312,16 @@
    object-fit: contain;
 }
 
-.photo-detail-panel {
+.photo-detail-side {
+   display: grid;
+   gap: var(--spacing-lg);
+   align-content: start;
+   min-width: 0;
    position: sticky;
    top: var(--spacing-lg);
+}
+
+.photo-detail-panel {
    display: grid;
    gap: var(--spacing-md);
    padding: var(--spacing-lg);
@@ -322,6 +329,51 @@
    border: 1px solid var(--color-border);
    border-radius: var(--radius-lg);
    box-shadow: var(--shadow-sm);
+}
+
+.photo-author-photos {
+   padding: var(--spacing-lg);
+   background: var(--color-surface);
+   border: 1px solid var(--color-border);
+   border-radius: var(--radius-lg);
+   box-shadow: var(--shadow-sm);
+}
+
+.photo-author-photos h2 {
+   font-size: var(--font-size-base);
+   font-weight: 600;
+   margin-bottom: var(--spacing-md);
+   overflow-wrap: anywhere;
+}
+
+.photo-author-photos-grid {
+   display: grid;
+   grid-template-columns: repeat(2, 1fr);
+   gap: var(--spacing-sm);
+   list-style: none;
+   margin: 0;
+   padding: 0;
+}
+
+.photo-author-photo {
+   display: block;
+   aspect-ratio: 1;
+   overflow: hidden;
+   border-radius: var(--radius-md);
+   background: var(--color-surface-2);
+}
+
+.photo-author-photo img {
+   display: block;
+   width: 100%;
+   height: 100%;
+   object-fit: cover;
+   transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.photo-author-photo:hover img,
+.photo-author-photo:focus-visible img {
+   transform: scale(1.06);
 }
 
 .photo-detail-title {
@@ -359,14 +411,80 @@
    object-fit: cover;
 }
 
+.photo-detail-main {
+   min-width: 0;
+}
+
+.photo-detail-info {
+   display: grid;
+   gap: var(--spacing-md);
+   margin-top: var(--spacing-lg);
+   padding: var(--spacing-lg);
+   background: var(--color-surface);
+   border: 1px solid var(--color-border);
+   border-radius: var(--radius-lg);
+   box-shadow: var(--shadow-sm);
+}
+
 .photo-detail-description {
    color: var(--color-text);
    line-height: 1.7;
    overflow-wrap: anywhere;
 }
 
+/* Descripción larga: recortada a 3 líneas hasta pulsar «Leer más» */
+.photo-desc-toggle {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   margin: -1px;
+   padding: 0;
+   overflow: hidden;
+   clip: rect(0, 0, 0, 0);
+   white-space: nowrap;
+   border: 0;
+}
+
+.photo-detail-description--clamped {
+   display: -webkit-box;
+   -webkit-line-clamp: 3;
+   -webkit-box-orient: vertical;
+   overflow: hidden;
+}
+
+.photo-desc-toggle:checked ~ .photo-detail-description--clamped {
+   display: block;
+   -webkit-line-clamp: unset;
+   overflow: visible;
+}
+
+.photo-desc-toggle-label {
+   justify-self: start;
+   color: var(--color-primary);
+   font-size: var(--font-size-sm);
+   font-weight: 600;
+   cursor: pointer;
+}
+
+.photo-desc-toggle-label:hover {
+   text-decoration: underline;
+}
+
+.photo-desc-toggle-label--less {
+   display: none;
+}
+
+.photo-desc-toggle:checked ~ .photo-desc-toggle-label--more {
+   display: none;
+}
+
+.photo-desc-toggle:checked ~ .photo-desc-toggle-label--less {
+   display: inline;
+}
+
 .photo-detail-stats {
    display: flex;
+   flex-wrap: wrap;
    gap: var(--spacing-lg);
    padding-block: var(--spacing-md);
    border-block: 1px solid var(--color-border-subtle);
@@ -395,6 +513,14 @@
    margin: 0;
 }
 
+/* Debajo de la foto: acciones en fila en vez de pila vertical */
+.photo-detail-info .photo-detail-actions {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+}
+
+
 .photo-delete {
    color: var(--color-danger);
 }
@@ -402,6 +528,97 @@
 .photo-delete:hover {
    color: var(--color-danger);
    background: var(--color-error-soft);
+}
+
+/* Denuncia: se abre con el modal genérico ($.modal / .dev-modal),
+   así que aquí solo va el aspecto del formulario que lleva dentro. */
+
+.photo-report-open {
+   color: var(--color-text-secondary);
+}
+
+.photo-report-form {
+   display: grid;
+   gap: var(--spacing-sm);
+}
+
+.photo-report-actions {
+   display: flex;
+   justify-content: flex-end;
+   gap: var(--spacing-sm);
+   margin-top: var(--spacing-md);
+}
+
+/* Comentarios */
+
+.photo-comments {
+   margin-top: var(--spacing-xl);
+   padding: var(--spacing-lg);
+   background: var(--color-surface);
+   border: 1px solid var(--color-border);
+   border-radius: var(--radius-lg);
+   box-shadow: var(--shadow-sm);
+}
+
+.photo-comments h2 {
+   display: flex;
+   align-items: center;
+   gap: var(--spacing-sm);
+   font-size: var(--font-size-lg);
+   margin-bottom: var(--spacing-lg);
+}
+
+.photo-comment-form {
+   display: grid;
+   gap: var(--spacing-sm);
+   justify-items: start;
+   margin-bottom: var(--spacing-lg);
+}
+
+.photo-comment-form textarea {
+   width: 100%;
+}
+
+.photo-comments-list {
+   display: grid;
+   gap: var(--spacing-md);
+   list-style: none;
+   margin: 0;
+   padding: 0;
+}
+
+.photo-comment {
+   display: flex;
+   gap: var(--spacing-sm);
+   padding-block: var(--spacing-sm);
+   border-top: 1px solid var(--color-border-subtle);
+}
+
+.photo-comment-meta {
+   display: flex;
+   align-items: center;
+   gap: var(--spacing-xs);
+   color: var(--color-text-secondary);
+   font-size: var(--font-size-sm);
+   margin-bottom: 2px;
+}
+
+.photo-comment-meta a {
+   color: var(--color-text);
+   text-decoration: none;
+}
+
+.photo-comment-meta a:hover {
+   color: var(--color-primary);
+}
+
+.photo-comment-text {
+   line-height: 1.6;
+   overflow-wrap: anywhere;
+}
+
+.photo-comments-empty {
+   color: var(--color-text-secondary);
 }
 
 .photos-page ::selection {
@@ -414,8 +631,12 @@
       grid-template-columns: 1fr;
    }
 
-   .photo-detail-panel {
+   .photo-detail-side {
       position: static;
+   }
+
+   .photo-author-photos-grid {
+      grid-template-columns: repeat(3, 1fr);
    }
 }
 

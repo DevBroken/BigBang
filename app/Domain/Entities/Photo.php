@@ -29,6 +29,10 @@ final class Photo extends Entity
     public ?int $width = null;
     public ?int $height = null;
     public int $favorites_count = 0;
+    public int $votes_count = 0;
+    public int $comments_count = 0;
+    /** Solo el autor puede decidir si otros pueden descargar la foto. */
+    public bool $allow_downloads = false;
     public string $storage = 'local';
     /** @var array<string, mixed>|null */
     public ?array $storage_meta = null;

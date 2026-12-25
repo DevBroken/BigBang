@@ -75,6 +75,20 @@ final class ImgurPhotoStorage implements PhotoStorageInterface
         return str_starts_with($path, 'http') ? $path : 'https://i.imgur.com/' . $path . '.jpg';
     }
 
+    public function read(string $path, ?array $meta = null): ?string
+    {
+        $url = $this->url($path, $meta);
+        if ($url === '') {
+            return null;
+        }
+
+        $contents = @file_get_contents($url, false, stream_context_create([
+            'http' => ['timeout' => 20],
+        ]));
+
+        return $contents === false ? null : $contents;
+    }
+
     public function delete(string $path, ?array $meta = null): bool
     {
         $deletehash = is_array($meta) ? (string) ($meta['deletehash'] ?? '') : '';

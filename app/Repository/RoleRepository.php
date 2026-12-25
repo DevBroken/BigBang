@@ -168,6 +168,26 @@ final class RoleRepository
         return $role->hasPermission($permission);
     }
 
+    /**
+     * IDs de usuarios activos cuyo rol tiene el permiso dado
+     * (p. ej. para avisar al personal cuando entra una denuncia).
+     *
+     * @return int[]
+     */
+    public function userIdsWithPermission(string $permission): array
+    {
+        $rows = $this->db->fetchAll(
+            "SELECT DISTINCT m.id FROM @members m
+             JOIN @roles r ON m.role = r.slug
+             LEFT JOIN @role_permissions rp ON rp.role_id = r.id AND rp.permission = :perm
+             WHERE m.is_active = 1 AND m.is_banned = 0
+               AND (rp.id IS NOT NULL OR (:perm = 'admin.reports' AND r.level >= 2))",
+            ['perm' => $permission]
+        );
+
+        return array_map(static fn (array $row): int => (int) $row['id'], $rows);
+    }
+
     public function getUserPermissions(int $userId): array
     {
         $row = $this->db->fetch(

@@ -228,7 +228,7 @@ final class ProfileActionRepository
         );
     }
 
-    public function reportUser(int $reporterId, int $targetId, string $reasonSlug, string $description): bool
+    public function reportUser(int $reporterId, int $targetId, string $reasonSlug, string $description): int
     {
         $targetType = $this->db->fetch(
             'SELECT id FROM @report_target_types WHERE slug = \'user\' LIMIT 1'
@@ -239,10 +239,10 @@ final class ProfileActionRepository
         );
 
         if ($targetType === null || $reason === null) {
-            return false;
+            return 0;
         }
 
-        $this->db->insert('reports', [
+        return $this->db->insert('reports', [
             'reporter_id' => $reporterId,
             'target_type_id' => (int) $targetType['id'],
             'target_id' => $targetId,
@@ -251,7 +251,5 @@ final class ProfileActionRepository
             'status' => 'pending',
             'created_at' => date('Y-m-d H:i:s'),
         ]);
-
-        return true;
     }
 }

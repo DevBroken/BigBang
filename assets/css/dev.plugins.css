@@ -113,6 +113,11 @@
     padding: 0 var(--spacing-lg) var(--spacing-lg);
 }
 
+/* Sin botones del componente (p. ej. el contenido trae los suyos) */
+.dev-modal-footer:empty {
+    display: none;
+}
+
 .dev-modal-footer .btn {
     min-width: 90px;
 }

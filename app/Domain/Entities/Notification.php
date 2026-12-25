@@ -86,6 +86,9 @@ final class Notification extends Entity
             'photo_followed'        => "{$from} está siguiendo tu foto",
             'photo_comment_replied' => "{$from} respondió a tu comentario en foto",
 
+            // Moderación
+            'report_created'        => "{$from} envió una nueva denuncia",
+
             // Follow
             'message_received' => "{$from} te envió un mensaje privado",
             'user_followed'   => "{$from} te está siguiendo",
@@ -135,7 +138,8 @@ final class Notification extends Entity
         return match ($this->targetType) {
             'post'    => $this->postUrl(),
             'comment' => $this->postUrl(),
-            'photo'   => '/photos/' . ($this->targetId ?? ''),
+            'photo'   => '/fotos/' . ($this->targetId ?? ''),
+            'report'  => '/admin/reports',
             'user'    => '/@' . ($this->data['username'] ?? ''),
             'message' => '/mensajes/' . ($this->data['conversation_id'] ?? ''),
             'wall'    => '/@' . ($this->data['username'] ?? '') . '/' . ($this->targetId ?? ''),
@@ -161,9 +165,9 @@ final class Notification extends Entity
      * Fecha legible de la notificación. La plantilla /notifications la usa
      * igual que Post::getCreatedAtDate().
      */
-    public function getCreatedAtDate(string $format = 'd/m/Y H:i'): string
+    public function getCreatedAtDate(string $format = 'd/m/y H:i'): string
     {
-        return date($format, $this->createdAt);
+        return date($format, $this->createdAt) . ($format === 'd/m/y H:i' ? ' hs' : '');
     }
 
     /**
@@ -197,6 +201,7 @@ final class Notification extends Entity
             str_starts_with($this->type, 'photo_like')    => 'icon-heart',
             str_starts_with($this->type, 'photo_comment') => 'icon-message-circle',
             str_starts_with($this->type, 'photo_follow')  => 'icon-eye',
+            str_starts_with($this->type, 'report_')       => 'icon-flag',
             str_starts_with($this->type, 'message_')    => 'icon-mail',
             str_starts_with($this->type, 'user_followed') => 'icon-user-plus',
             str_starts_with($this->type, 'user_unfollowed') => 'icon-user-minus',
@@ -221,6 +226,7 @@ final class Notification extends Entity
             str_starts_with($this->type, 'post_created')  => 'text-blue',
             str_starts_with($this->type, 'photo_created') => 'text-pink',
             str_starts_with($this->type, 'photo_like')    => 'text-red',
+            str_starts_with($this->type, 'report_')       => 'text-red',
             str_starts_with($this->type, 'message_')    => 'text-blue',
             str_starts_with($this->type, 'user_followed') => 'text-green',
             str_starts_with($this->type, 'user_unfollowed') => 'text-gray',
