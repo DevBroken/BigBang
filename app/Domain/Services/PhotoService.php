@@ -134,7 +134,7 @@ final class PhotoService
 
         if ($contents !== null && $contents !== '') {
             $info = @getimagesizefromstring($contents);
-            if (is_array($info) && isset(self::ALLOWED_TYPES[(string) ($info['mime'] ?? '')])) {
+            if (is_array($info) && isset(self::ALLOWED_TYPES[$info['mime']])) {
                 return (string) $info['mime'];
             }
         }
