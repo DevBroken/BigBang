@@ -415,15 +415,27 @@ final class View
                 'access' => in_array('admin.access', $permissions, true),
                 'users' => in_array('admin.users', $permissions, true),
                 'posts' => in_array('admin.posts', $permissions, true),
+                'photos' => in_array('admin.photos', $permissions, true) || $auth->hasRoleLevel(2),
                 'categories' => in_array('admin.categories', $permissions, true),
                 'roles' => in_array('admin.roles', $permissions, true),
                 'ranks' => in_array('admin.ranks', $permissions, true),
                 'settings' => in_array('admin.settings', $permissions, true),
                 'themes' => in_array('admin.themes', $permissions, true),
+                'reports' => in_array('admin.reports', $permissions, true) || $auth->hasRoleLevel(2),
                 'superadmin' => $auth->hasRoleLevel(3),
                 // Moderador (2) o administrador (3): ve translúcido lo oculto.
                 'staff' => $auth->hasRoleLevel(2),
             ]);
+            try {
+                $this->smarty->assign(
+                    'admin_reports_pending',
+                    (in_array('admin.reports', $permissions, true) || $auth->hasRoleLevel(2))
+                        ? $this->container->get(\App\Repository\ReportRepository::class)->countByStatus('pending')
+                        : 0
+                );
+            } catch (\Throwable) {
+                $this->smarty->assign('admin_reports_pending', 0);
+            }
         } catch (\Throwable) {
             $this->smarty->assign('admin_permissions', []);
             $this->smarty->assign('admin_can', []);

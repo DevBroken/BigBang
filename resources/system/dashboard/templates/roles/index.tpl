@@ -102,6 +102,8 @@
             { id: 'admin.access', label: 'Acceder Admin', group: 'Admin' },
             { id: 'admin.users', label: 'Gestionar Usuarios', group: 'Admin' },
             { id: 'admin.posts', label: 'Gestionar Posts', group: 'Admin' },
+            { id: 'admin.photos', label: 'Gestionar Fotos', group: 'Admin' },
+            { id: 'admin.reports', label: 'Ver Denuncias', group: 'Admin' },
             { id: 'admin.categories', label: 'Gestionar Categorías', group: 'Admin' },
             { id: 'admin.roles', label: 'Gestionar Roles', group: 'Admin' },
             { id: 'admin.ranks', label: 'Gestionar Rangs', group: 'Admin' },

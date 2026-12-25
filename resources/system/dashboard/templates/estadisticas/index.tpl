@@ -55,6 +55,16 @@
             <span class="stat-label">Categorías</span>
         </div>
     </div>
+
+    <div class="stat-card" data-variant="success">
+        <div class="stat-card__top">
+            <span class="stat-card__icon" aria-hidden="true"><i class="icon-image"></i></span>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value">{$stats.total_photos|default:0}</span>
+            <span class="stat-label">Fotos</span>
+        </div>
+    </div>
 </div>
 
 <div class="admin-grid">

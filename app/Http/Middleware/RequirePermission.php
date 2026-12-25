@@ -51,7 +51,12 @@ final class RequirePermission implements Middleware
             return;
         }
 
-        if (!$this->auth->hasPermission($this->requiredPermission)) {
+        // admin.reports también cubre a moderadores/administradores (nivel ≥ 2)
+        // aunque la migración que siembra el permiso no se haya ejecutado.
+        $allowed = $this->auth->hasPermission($this->requiredPermission)
+            || (in_array($this->requiredPermission, ['admin.reports', 'admin.photos'], true) && $this->auth->hasRoleLevel(2));
+
+        if (!$allowed) {
             $this->errorHandler->render($response, 403, 'Permiso denegado');
             return;
         }

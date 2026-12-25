@@ -67,7 +67,7 @@
     </ul>
     {/if}
 
-    {if $admin_can.users|default:false || $admin_can.roles|default:false || $admin_can.ranks|default:false || $admin_can.posts|default:false || $admin_can.categories|default:false}
+    {if $admin_can.users|default:false || $admin_can.roles|default:false || $admin_can.ranks|default:false || $admin_can.posts|default:false || $admin_can.photos|default:false || $admin_can.categories|default:false || $admin_can.reports|default:false}
     <ul class="admin-sidebar-group">
         <li class="admin-sidebar-group-label">Gestión</li>
         {if $admin_can.users|default:false}
@@ -102,11 +102,28 @@
             </a>
         </li>
         {/if}
+        {if $admin_can.photos|default:false}
+        <li>
+            <a href="/admin/fotos" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/fotos'} active{/if}">
+                <i class="icon-image" aria-hidden="true"></i>
+                Fotos
+            </a>
+        </li>
+        {/if}
         {if $admin_can.categories|default:false}
         <li>
             <a href="/admin/categories" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/categories'} active{/if}">
                 <i class="icon-folder" aria-hidden="true"></i>
                 Categorías
+            </a>
+        </li>
+        {/if}
+        {if $admin_can.reports|default:false}
+        <li>
+            <a href="/admin/reports" class="admin-sidebar-link{if $currentPage|default:'' == 'admin/reports'} active{/if}">
+                <i class="icon-flag" aria-hidden="true"></i>
+                Denuncias
+                {if $admin_reports_pending|default:0 > 0}<span class="badge">{$admin_reports_pending}</span>{/if}
             </a>
         </li>
         {/if}

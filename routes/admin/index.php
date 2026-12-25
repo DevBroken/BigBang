@@ -106,6 +106,12 @@ $router->middleware('GET', '/admin/settings/{tab}', $requireSettings);
 $router->post('/admin/settings', [SettingsController::class, 'update']);
 $router->middleware('POST', '/admin/settings', $requireSettings);
 
+// Fotos
+require __DIR__ . '/fotos.php';
+
+// Denuncias
+require __DIR__ . '/reports.php';
+
 // Roles
 require __DIR__ . '/roles.php';
 

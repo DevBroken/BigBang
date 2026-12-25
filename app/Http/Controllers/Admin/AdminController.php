@@ -21,6 +21,7 @@ use App\Http\BaseController;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\MemberRepository;
+use App\Repository\PhotoRepository;
 use App\Repository\PostRepository;
 use App\Repository\CategoryRepository;
 
@@ -31,17 +32,20 @@ final class AdminController extends BaseController
 {
     private MemberRepository $members;
     private PostRepository $posts;
+    private PhotoRepository $photos;
     private CategoryRepository $categories;
 
     public function __construct(
         AuthService $auth,
         MemberRepository $members,
         PostRepository $posts,
+        PhotoRepository $photos,
         CategoryRepository $categories
     ) {
         parent::__construct($auth);
         $this->members = $members;
         $this->posts = $posts;
+        $this->photos = $photos;
         $this->categories = $categories;
     }
 
@@ -54,6 +58,7 @@ final class AdminController extends BaseController
             'active_users' => $db->countByCondition('is_active = 1'),
             'banned_users' => $db->countByCondition('is_banned = 1'),
             'total_posts' => $this->posts->countPublished(),
+            'total_photos' => $this->photos->countAll(),
             'total_categories' => $this->categories->count(),
         ];
 

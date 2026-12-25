@@ -402,7 +402,7 @@ $builder->addDefinitions([
 // Middleware por permiso granular del panel: cada sección exige su permiso
 // (admin.users, admin.posts, ...) en vez del nivel de rol, para que lo
 // tildado en Roles sea lo que realmente se puede ver y abrir.
-foreach (['admin.users', 'admin.posts', 'admin.categories', 'admin.roles', 'admin.ranks', 'admin.settings', 'admin.themes'] as $permission) {
+foreach (['admin.users', 'admin.posts', 'admin.photos', 'admin.categories', 'admin.roles', 'admin.ranks', 'admin.settings', 'admin.themes', 'admin.reports'] as $permission) {
     $builder->addDefinitions([
         'middleware.' . $permission => \DI\factory(
             fn ($container) => new \App\Http\Middleware\RequirePermission(
