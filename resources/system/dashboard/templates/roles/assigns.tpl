@@ -50,7 +50,7 @@
                             <span class="badge badge-warning">Inactivo</span>
                         {/if}
                     </td>
-                    <td>{$u.registered_at|date_format:'%d/%m/%Y'}</td>
+                    <td>{$u.registered_at|humandate}</td>
                     <td class="admin-actions">
                         <select class="form-select form-select-sm role-select" data-user-id="{$u.id}" data-csrf="{$csrf}">
                             {foreach $roles as $r}

@@ -21,7 +21,7 @@
                 <dt>Rol</dt>
                 <dd>{$user->role}</dd>
                 <dt>Miembro desde</dt>
-                <dd>{$user->createdAt|date_format:"%d/%m/%Y"}</dd>
+                <dd>{$user->createdAt|humandate}</dd>
             </dl>
         </div>
 

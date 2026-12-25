@@ -18,7 +18,7 @@
                         <p class="profile-timeline-text">
                             <a href="{$shout.profileUrl}" class="profile-timeline-link">{$shout.username}</a>
                             publicó un shout
-                            <span class="profile-timeline-time">· {$shout.createdAt|date_format:"%d/%m/%Y"}</span>
+                            <span class="profile-timeline-time">· {$shout.createdAt|humandate}</span>
                         </p>
                         {if $shout.textHtml}
                             <p class="profile-timeline-excerpt">{$shout.textHtml nofilter}</p>

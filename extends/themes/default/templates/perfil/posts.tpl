@@ -27,7 +27,7 @@
                             <p class="post-excerpt">{$post->excerpt}</p>
                         {/if}
                         <div class="post-meta">
-                            <span>{$post->createdAt|date_format:"%d/%m/%Y"}</span>
+                            <span>{$post->createdAt|humandate}</span>
                             <span>{$post->points} puntos</span>
                             <span>{$post->commentsCount} comentarios</span>
                         </div>

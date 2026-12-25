@@ -13,13 +13,13 @@ function clearError(form) {
     form.find('.messages-compose-error').attr('hidden', 'hidden').hide();
 }
 
-// Formatea un timestamp Unix en la zona horaria del navegador (dd/mm/yyyy hh:mm).
+// Formatea un timestamp Unix en la zona horaria del navegador (dd/mm/yy hh:mm hs).
 function formatLocalTime(ts) {
     const d = new Date(Number(ts) * 1000);
     if (isNaN(d.getTime())) return '';
     const pad = (n) => String(n).padStart(2, '0');
-    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear()
-        + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + String(d.getFullYear()).slice(-2)
+        + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' hs';
 }
 
 function appendBubble(thread, item, meId) {

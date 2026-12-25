@@ -34,7 +34,7 @@
                                         <div class="messages-list-body">
                                             <div class="messages-list-top">
                                                 <strong>{$d.recipient_username|default:'Sin destinatario'|escape:'html'}</strong>
-                                                <span class="local-time" data-ts="{$d.updated_at}">{$d.updated_at|date_format:"%d/%m %H:%i"}</span>
+                                                <span class="local-time" data-ts="{$d.updated_at}">{$d.updated_at|humandate}</span>
                                             </div>
                                             <p>{$d.body|truncate:60|escape:'html'}</p>
                                         </div>
@@ -62,7 +62,7 @@
                                         <div class="messages-list-body">
                                             <div class="messages-list-top">
                                                 <strong>{$label|escape:'html'}</strong>
-                                                <span class="local-time" data-ts="{$c.last_message_at}">{$c.last_message_at|date_format:"%d/%m %H:%i"}</span>
+                                                <span class="local-time" data-ts="{$c.last_message_at}">{$c.last_message_at|humandate}</span>
                                             </div>
                                             <p>{$c.last_body|default:''|truncate:60|escape:'html'}</p>
                                             {if $isSystem}<span class="messages-tag messages-tag--system">Sistema</span>{/if}
@@ -123,7 +123,7 @@
                                 <div class="message-bubble-meta">
                                     <strong>{if $own}Tú{else}{$m.username|escape:'html'}{/if}</strong>
                                     {if $m.role === 'admin' || $m.role === 'mod'}<span class="messages-tag messages-tag--staff">Staff</span>{/if}
-                                    <span class="local-time" data-ts="{$m.created_at}">{$m.created_at|date_format:"%d/%m/%Y %H:%i"}</span>
+                                    <span class="local-time" data-ts="{$m.created_at}">{$m.created_at|humandate}</span>
                                 </div>
                                 <p>{$m.body|escape:'html'|nl2br nofilter}</p>
                             </div>

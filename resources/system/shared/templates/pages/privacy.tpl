@@ -6,7 +6,7 @@
         <div class="card-header text-center">
             <h1 class="card-title">Política de Privacidad</h1>
             <span class="card-subtitle">
-                Última actualización: {$smarty.now|date_format:"%d/%m/%Y"}
+                Última actualización: {$smarty.now|humandate}
             </span>
         </div>
         <div class="card-body p-6 pt-0">

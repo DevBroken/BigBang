@@ -4,7 +4,7 @@
             {if $post->categoryName}
                 {include "components/badge-category.tpl" text=$post->categoryName color=$post->categoryColor}
             {/if}
-            <span class="text-secondary text-xs">{$post->getCreatedAtDate('d/m/Y')}</span>
+            <span class="text-secondary text-xs">{$post->createdAt|humandate}</span>
         </div>
         <h3 class="post-title mb-2">
             <a href="/posts/{$post->slug}" class="text-text text-lg leading-tight font-semibold transition-fast">{$post->title}</a>

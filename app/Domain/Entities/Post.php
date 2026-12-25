@@ -96,8 +96,8 @@ final class Post extends Entity
         return date($format, $this->publishedAt);
     }
 
-    public function getCreatedAtDate(string $format = 'd/m/Y H:i'): string
+    public function getCreatedAtDate(string $format = 'd/m/y H:i'): string
     {
-        return date($format, $this->createdAt);
+        return date($format, $this->createdAt) . ($format === 'd/m/y H:i' ? ' hs' : '');
     }
 }

@@ -14,7 +14,7 @@
 <p class="text-secondary text-sm mb-3">
     Catálogo: <code>{$catalog_url}</code>
     {if $fetched_at|default:0 > 0}
-        · Actualizado {$fetched_at|date_format:'%Y-%m-%d %H:%M'}
+        · Actualizado {$fetched_at|humandate}
         {if $from_cache|default:false}(desde caché){/if}
     {/if}
 </p>

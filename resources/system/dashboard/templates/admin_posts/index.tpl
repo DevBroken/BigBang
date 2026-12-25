@@ -59,7 +59,7 @@
                             <i class="icon-{if $p.isLocked}lock{else}unlock{/if}"></i>
                         </button>
                     </td>
-                    <td>{$p.createdAt|date_format:'%d/%m/%Y'}</td>
+                    <td>{$p.createdAt|humandate}</td>
                     <td class="admin-actions">
                         <a href="/posts/{$p.slug}" class="btn btn-sm btn-ghost" title="Ver" target="_blank">
                             <i class="icon-eye"></i>

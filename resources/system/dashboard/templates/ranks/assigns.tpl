@@ -60,7 +60,7 @@
                                     <span class="badge badge-hidden">Inactivo</span>
                                 {/if}
                             </td>
-                            <td>{$u.registered_at|default:$u.created_at|date_format:'d M, Y'}</td>
+                            <td>{$u.registered_at|default:$u.created_at|humandate}</td>
                             <td class="admin-actions">
                                 <a href="/admin/users/{$u.id}" class="btn btn-sm btn-ghost" title="Ver perfil">
                                     <i class="icon-eye"></i>

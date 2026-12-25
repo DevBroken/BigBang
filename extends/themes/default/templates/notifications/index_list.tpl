@@ -15,7 +15,7 @@
                     {* getText() ya incluye el nombre del actor: no volver a imprimirlo. *}
                     <span class="notif-item-text">{$n->getText()}</span>
                 </a>
-                <span class="notif-item-date">{$n->getCreatedAtDate()}</span>
+                <span class="notif-item-date">{$n->createdAt|humandate}</span>
             </div>
             <div class="notif-item-actions">
                 <button class="notif-btn-read" onclick="Notifications.markRead({$n->id})" title="Marcar como leído">

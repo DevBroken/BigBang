@@ -53,7 +53,7 @@
             </div>
             <div class="profile-info-row">
                 <span class="text-secondary">Registro:</span>
-                <span>{$profile.createdAt}</span>
+                <span>{$profile.createdAt|humandate}</span>
             </div>
             <div class="profile-info-row">
                 <span class="text-secondary">Última IP:</span>

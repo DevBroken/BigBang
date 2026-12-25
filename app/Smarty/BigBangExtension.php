@@ -23,6 +23,7 @@ use App\Smarty\Handler\PreloadHandler;
 use App\Smarty\Handler\ScriptsHandler;
 use App\Smarty\Handler\StylesHandler;
 use App\Support\Html;
+use App\Support\HumanDate;
 use Smarty\Extension\Base;
 
 class BigBangExtension extends Base
@@ -58,6 +59,7 @@ class BigBangExtension extends Base
                 return number_format($abbreviated, $precision) . $units[$pow];
             },
             'absolute_url' => static fn (string $path): string => Html::absolute($path),
+            'humandate' => static fn (mixed $value): string => HumanDate::format($value),
             'markdown' => static function (string $markdown): string {
                 static $renderer = null;
                 $renderer ??= new \App\Support\Markdown\MarkdownRenderer();

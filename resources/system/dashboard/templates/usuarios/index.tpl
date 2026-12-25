@@ -58,7 +58,7 @@
                             <span class="badge badge-warning">Inactivo</span>
                         {/if}
                     </td>
-                    <td>{$u.registered_at|date_format:'%d/%m/%Y'}</td>
+                    <td>{$u.registered_at|humandate}</td>
                     <td class="admin-actions">
                         <a href="/admin/users/edit/{$u.id}" class="btn btn-sm btn-ghost" title="Editar">
                             <i class="icon-edit"></i>
